@@ -255,14 +255,18 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		color: rgb(var(--mood-ink));
 	}
 
-	/* a section starts right under the fixed header */
-	.landing-section {
-		scroll-margin-top: 5rem;
+	/* a section starts right under the fixed header and takes at least what the header leaves of the screen */
+	:root {
+		--header: 5rem;
+		--screen: calc(100svh - var(--header));
 	}
 	@media (max-width: 767px) {
-		.landing-section {
-			scroll-margin-top: 4rem;
+		:root {
+			--header: 4rem;
 		}
+	}
+	.landing-section {
+		scroll-margin-top: var(--header);
 	}
 	#presentation {
 		scroll-margin-top: 0;

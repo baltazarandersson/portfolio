@@ -79,8 +79,20 @@ const agents = getTags(['claude_code', 'codex', 'open_code'])
 	}
 	/* from the idea to the release: each step hangs from the same line */
 	.chain {
+		--apart: 2rem;
 		display: grid;
-		gap: 2rem;
+		gap: var(--apart);
+	}
+	/* one under the other they fill a screen, and what is left over goes between the steps */
+	@media (max-width: 1023px) {
+		section {
+			min-height: var(--screen);
+			align-content: center;
+			gap: clamp(2rem, 4.4svh, 3.25rem);
+		}
+		.chain {
+			--apart: clamp(2rem, 4.4svh, 3.5rem);
+		}
 	}
 	.chain li {
 		position: relative;
@@ -92,7 +104,7 @@ const agents = getTags(['claude_code', 'codex', 'open_code'])
 	.chain li::before {
 		position: absolute;
 		top: 1rem;
-		bottom: -3rem;
+		bottom: calc(-1rem - var(--apart));
 		left: 5px;
 		width: 1px;
 		background: rgb(var(--color-text) / 0.3);
@@ -160,7 +172,7 @@ const agents = getTags(['claude_code', 'codex', 'open_code'])
 	/* on a phone the icons go beside the name, so the four steps take one screen */
 	@media (max-width: 639px) {
 		.chain {
-			gap: 1.4rem;
+			--apart: clamp(1.4rem, calc(9svh - 2.5rem), 2.75rem);
 		}
 		.chain li {
 			display: flex;
@@ -177,7 +189,7 @@ const agents = getTags(['claude_code', 'codex', 'open_code'])
 		}
 		.chain li::before {
 			top: 0.9rem;
-			bottom: -2.3rem;
+			bottom: calc(-0.9rem - var(--apart));
 		}
 		.chain li::after {
 			top: 0.65rem;

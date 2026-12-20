@@ -41,8 +41,8 @@ const FORM_MS = 1350
 /** slow at both ends, so it starts and settles without a jolt */
 const ease = (t: number) => t * t * (3 - 2 * t)
 
-/** A loaded picture, or a clip at the moment it has reached. */
-type Picture = HTMLImageElement | HTMLVideoElement
+/** A loaded picture, a clip at the moment it has reached, or a change that was still going on. */
+type Picture = HTMLImageElement | HTMLVideoElement | HTMLCanvasElement
 
 type Former = Awaited<ReturnType<typeof createFormer>>
 
@@ -56,6 +56,7 @@ async function createFormer() {
 
 	/** The part of the picture that `object-fit: cover` shows, as scale and offset. */
 	const fit = (image: Picture, w: number, h: number) => {
+		if (image instanceof HTMLCanvasElement) return [1, 1, 0, 0]
 		const size =
 			image instanceof HTMLImageElement
 				? image.naturalWidth / image.naturalHeight
@@ -66,21 +67,31 @@ async function createFormer() {
 	let moment: WebGLTexture | null = null
 	const nameOf = (image: HTMLImageElement) => image.currentSrc || image.src
 	const textureOf = (image: Picture) => {
-		if (image instanceof HTMLVideoElement) return moment
+		if (!(image instanceof HTMLImageElement)) return moment
 		const key = nameOf(image)
 		if (!textures.has(key)) textures.set(key, painter.texture(image))
 		return textures.get(key)!
 	}
 	/** Decoded away from the main thread and uploaded before it is needed. */
 	const warm = async (image: HTMLImageElement) => {
-		await image.decode()
 		if (textures.has(nameOf(image))) return
+		await image.decode()
 		const bitmap = await createImageBitmap(image)
 		if (!textures.has(nameOf(image))) textures.set(nameOf(image), painter.texture(bitmap))
 		bitmap.close()
 	}
-	/** Keeps what a clip shows now. */
-	const hold = (clip: HTMLVideoElement) => void (moment = painter.texture(clip, moment))
+	/** Keeps what a clip, or an unfinished change, shows now. */
+	const hold = (old: HTMLVideoElement | HTMLCanvasElement) => {
+		if (old instanceof HTMLCanvasElement) {
+			// where the picture had not formed yet there is only the page
+			const ctx = old.getContext('2d')!
+			ctx.globalCompositeOperation = 'destination-over'
+			ctx.fillStyle = getComputedStyle(document.body).backgroundColor
+			ctx.fillRect(0, 0, old.width, old.height)
+			ctx.globalCompositeOperation = 'source-over'
+		}
+		moment = painter.texture(old, moment)
+	}
 
 	const paint = (
 		target: HTMLCanvasElement,
@@ -130,9 +141,32 @@ export async function warm(image: HTMLImageElement) {
 }
 
 const runs = new WeakMap<HTMLElement, number>()
+const changes = new WeakMap<HTMLElement, Promise<void>>()
 
-/** Plays the change on a `[data-forms]` frame; `old` keeps the frame full while it changes. */
-export async function form(frame: HTMLElement, next: HTMLImageElement, old: Picture | null = null) {
+/** Resolves when nothing is forming on the frame: a clip waits for it. */
+export const formed = (frame: HTMLElement) => changes.get(frame) ?? Promise.resolve()
+
+/**
+ * Plays the change on a `[data-forms]` frame. `old` keeps the frame full while it changes, and `covered` runs once the
+ * canvas hides what is under it: the moment to swap the picture, the clip and the colors without a jump.
+ */
+export function form(
+	frame: HTMLElement,
+	next: HTMLImageElement,
+	old: Picture | null = null,
+	covered = () => {}
+) {
+	const change = play(frame, next, old, covered)
+	changes.set(frame, change)
+	return change
+}
+
+async function play(
+	frame: HTMLElement,
+	next: HTMLImageElement,
+	old: Picture | null,
+	covered: () => void
+) {
 	const run = (runs.get(frame) ?? 0) + 1
 	runs.set(frame, run)
 	const canvas = frame.querySelector('canvas')!
@@ -143,10 +177,16 @@ export async function form(frame: HTMLElement, next: HTMLImageElement, old: Pict
 	const former = reducedMotion() ? null : await getFormer()
 	await (former ? former.warm(next) : next.decode()).catch(() => {})
 	if (runs.get(frame) !== run) return
-	if (!former || !next.naturalWidth) return finish()
-	if (old instanceof HTMLVideoElement) former.hold(old)
+	if (!former || !next.naturalWidth) {
+		covered()
+		return finish()
+	}
+	if (old && !(old instanceof HTMLImageElement)) former.hold(old)
 
+	// the first moment is drawn before the canvas shows, so it never shows an old one
 	canvas.hidden = false
+	former.paint(canvas, next, old, 0)
+	covered()
 	const start = performance.now()
 	return new Promise<void>((done) => {
 		const tick = (now: number) => {

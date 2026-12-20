@@ -70,7 +70,7 @@ const projects = await getProjects(lang)
 		display: grid;
 		align-content: center;
 		gap: clamp(1.25rem, 3svh, 2.25rem);
-		min-height: calc(100svh - 5rem);
+		min-height: var(--screen);
 		padding-block: 3rem 2.5rem;
 	}
 	.list {
@@ -137,7 +137,6 @@ const projects = await getProjects(lang)
 	/* name and links always on one line: the code is its icon */
 	@media (max-width: 699px) {
 		section {
-			min-height: 0;
 			padding-block: 2.5rem;
 		}
 		.list {

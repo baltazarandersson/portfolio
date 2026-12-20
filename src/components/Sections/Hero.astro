@@ -102,7 +102,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 </section>
 
 <script>
-	import { startClips } from '@components/Field/clips'
+	import { IN_VIEW, startClips } from '@components/Field/clips'
 	import { form, formOnArrival, warm } from '@components/Field/form'
 	import { reducedMotion } from '@components/Field/glyphs'
 
@@ -130,37 +130,51 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			image.src = button.dataset.image!
 			return image
 		}
+
+		// The slideshow's clock is the bar of the pressed button. It shows where the clip is: it starts with it,
+		// lasts as long and goes back to it after a pause. Without a clip it just counts.
+		const clock = (on: boolean) => hero.toggleAttribute('data-clock', on)
+		const align = () => {
+			if (!('rolling' in frame.dataset) || !video.duration) return
+			hero.style.setProperty('--turn', `${video.duration - 0.1}s`)
+			for (const bar of hero.querySelector('.picker')!.getAnimations({ subtree: true }))
+				if (bar instanceof CSSAnimation) bar.currentTime = video.currentTime * 1000
+		}
+
+		let turn = 0
 		const show = async (button: HTMLButtonElement) => {
 			if (button.getAttribute('aria-pressed') === 'true') return
+			const mine = ++turn
 			const { product, deploy, label, film } = button.dataset
+			clock(false)
 			buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
-			section.dataset.mood = product
-			document.dispatchEvent(new Event('field:change'))
 			frame.href = deploy!
 			frame.setAttribute('aria-label', label!)
 			const next = load(button)
-			await next.decode().catch(() => {})
-			if (section.dataset.mood !== product) return
-			// what is on the frame now, be it the picture or a moment of its clip
-			const changed = form(frame, next, 'rolling' in frame.dataset ? video : shown)
-			// the canvas covers the frame while the picture underneath is swapped
-			requestAnimationFrame(() =>
-				requestAnimationFrame(() => {
-					shown.src = next.src
-					delete frame.dataset.rolling
-				})
-			)
-			await changed
-			if (section.dataset.mood === product) clips.swap(frame, film!)
+			await warm(next)
+			if (mine !== turn) return
+			// what is on the frame now: a change half way, a moment of the clip or the picture
+			const canvas = frame.querySelector('canvas')!
+			const old = !canvas.hidden ? canvas : 'rolling' in frame.dataset ? video : shown
+			// the canvas, the picture under it and the colors of the page change in the same frame
+			await form(frame, next, old, () => {
+				clips.rest(frame)
+				shown.src = next.src
+				section.dataset.mood = product
+				document.dispatchEvent(new Event('field:change'))
+			})
+			if (mine !== turn) return
+			clips.swap(frame, film!)
+			hero.style.removeProperty('--turn')
+			clock(true)
 		}
 
 		/** Everything a change needs is decoded and uploaded while nothing moves. */
 		const ready = (button: HTMLButtonElement) => {
-			void warm(load(button))
 			clips.ahead(button.dataset.film!)
+			return warm(load(button))
 		}
 
-		// The slideshow's clock is the progress bar of the pressed button: pausing one pauses the other.
 		const auto = (on: boolean) => hero.toggleAttribute('data-auto', on)
 		/** Its button stops whatever moves, be it the slideshow or only the clip of the chosen product. */
 		const tell = (on: boolean) => {
@@ -176,7 +190,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			})
 			button.addEventListener('animationend', () => {
 				const next = buttons[(i + 1) % buttons.length]
-				ready(buttons[(i + 2) % buttons.length])
+				void ready(buttons[(i + 2) % buttons.length])
 				void show(next)
 			})
 		})
@@ -186,22 +200,33 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			clips.hold(!on)
 			tell(on)
 		})
-		const sight = new IntersectionObserver(([entry]) =>
-			hero.toggleAttribute('data-away', !entry.isIntersecting)
+		const sight = new IntersectionObserver(
+			([entry]) => {
+				hero.toggleAttribute('data-away', !entry.isIntersecting)
+				align()
+			},
+			{ threshold: IN_VIEW }
 		)
 		sight.observe(frame)
+		video.addEventListener('playing', () => requestAnimationFrame(align))
+		frame.addEventListener('pointerleave', align)
+		hero.addEventListener('focusout', align)
 		stop = () => {
 			stopArrivals()
 			clips.stop()
 			sight.disconnect()
 		}
 
-		void form(frame, shown)
+		const arrival = form(frame, shown)
 		if (reducedMotion()) return
 		toggle.hidden = false
 		auto(true)
 		tell(true)
-		ready(buttons[1])
+		void arrival.then(async () => {
+			if (turn === 0) clock(true)
+			// any of them may be the next one touched
+			for (const button of buttons.slice(1)) await ready(button)
+		})
 	}
 	document.addEventListener('astro:page-load', setUp)
 </script>
@@ -387,9 +412,12 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	.picker button[aria-pressed='true']::after {
 		scale: 1;
 	}
-	[data-auto] .picker button[aria-pressed='true']::after {
+	[data-auto]:not([data-clock]) .picker button::after {
+		scale: 0 1 !important;
+	}
+	[data-auto][data-clock] .picker button[aria-pressed='true']::after {
 		/* in steps: a smooth bar would repaint the whole page at every refresh */
-		animation: turn 8s steps(160);
+		animation: turn var(--turn, 8s) steps(160);
 	}
 	[data-away] .picker button::after,
 	.products:has(.frame:hover, :focus-visible) .picker button::after {
@@ -426,19 +454,29 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	.auto:not([data-on]) .play {
 		display: inline;
 	}
-	@media (max-width: 639px) {
+	/* in one column it takes the whole screen, also on a tall tablet */
+	@media (max-width: 1023px) {
 		.hero {
-			gap: 1.5rem;
-			min-height: 0;
-			padding-block: 5rem 2rem;
+			min-height: 100svh;
+		}
+	}
+	@media (max-width: 639px) {
+		/* one screen: what a taller phone has left over goes to the words first and then between the parts */
+		.hero {
+			--air: clamp(0rem, calc(12svh - 4.75rem), 1.75rem);
+			gap: calc(1.9rem + var(--air));
+			padding-block: calc(var(--header) + 1.25rem) 1.5rem;
+		}
+		h1 {
+			font-size: clamp(min(9.6vw, 2.1rem), 5.2svh, 10vw);
 		}
 		.about p {
-			margin-top: 1.1rem;
-			font-size: 1.0625rem;
+			margin-top: calc(1.1rem + var(--air) * 0.35);
+			font-size: clamp(1.0625rem, 2.4svh, 1.25rem);
 			line-height: 1.45;
 		}
 		.actions {
-			margin-top: 1rem;
+			margin-top: calc(1.1rem + var(--air) * 0.5);
 		}
 		.picker span {
 			display: none;

@@ -106,7 +106,7 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 	/* the words above, on the page; the scene whole under them, with nothing on top */
 	section {
 		display: flex;
-		min-height: calc(100svh - 5rem);
+		min-height: var(--screen);
 		flex-direction: column;
 		padding-top: 3rem;
 	}
@@ -212,11 +212,6 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 	/* a canvas that lost its drawing is a white sheet over that picture */
 	section:not([data-drawn]) canvas[data-scene] {
 		visibility: hidden;
-	}
-	@media (max-width: 767px) {
-		section {
-			min-height: calc(100svh - 4rem);
-		}
 	}
 	/* the title, the time and the link share one line */
 	@media (min-width: 1024px) {

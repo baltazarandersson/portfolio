@@ -1,4 +1,5 @@
 // The products' pictures come alive: each frame on screen plays its clip over its first picture.
+import { formed } from './form'
 import { reducedMotion } from './glyphs'
 import { savesData } from './pace'
 
@@ -17,9 +18,10 @@ const load = (url: string) => {
 	return file
 }
 
-/** A picture finishes forming before its clip starts, and the clips start one by one: each start costs a few frames. */
-const FORMED_MS = 1200
+/** The clips start one by one: each start costs a few frames. */
 const APART_MS = 350
+/** How much of a frame has to be on screen for its clip to play. */
+export const IN_VIEW = 0.35
 
 /** Plays the clips of the frames in view; `pause` holds them all. */
 export function startClips() {
@@ -31,18 +33,24 @@ export function startClips() {
 
 	const roll = async (frame: HTMLElement) => {
 		const video = frame.querySelector('video')!
-		const url = frame.dataset.clip!
-		if (calm || held || !seen.has(frame)) return video.pause()
+		const url = frame.dataset.clip
+		const wanted = () => !held && seen.has(frame) && frame.dataset.clip === url
+		if (calm || !url || !wanted()) return video.pause()
 		if (video.dataset.of !== url) {
-			delete frame.dataset.rolling
-			video.pause()
-			const src = await load(url).catch(() => null)
-			if (!src || frame.dataset.clip !== url) return
-			video.dataset.of = url
-			video.src = src
-			video.onplaying = () => (frame.dataset.rolling = '')
+			const file = load(url).catch(() => null)
+			// the clip goes on from the picture, so the picture has to be whole first
+			await formed(frame)
+			const src = await file
+			if (!src || !wanted()) return
+			if (video.dataset.of !== url) {
+				video.dataset.of = url
+				video.src = src
+				video.onplaying = () => {
+					if (video.dataset.of === frame.dataset.clip) frame.dataset.rolling = ''
+				}
+			}
 		}
-		if (!held && seen.has(frame)) await video.play().catch(() => {})
+		await video.play().catch(() => {})
 	}
 	const sight = new IntersectionObserver(
 		(entries) => {
@@ -52,12 +60,12 @@ export function startClips() {
 				else seen.delete(frame)
 				const first = frame.dataset.forms === 'arrive' && !frame.querySelector('video')!.dataset.of
 				if (isIntersecting && first && !calm) {
-					turn = Math.max(turn + APART_MS, performance.now() + FORMED_MS)
+					turn = Math.max(turn + APART_MS, performance.now())
 					window.setTimeout(() => void roll(frame), turn - performance.now())
 				} else void roll(frame)
 			}
 		},
-		{ threshold: 0.35 }
+		{ threshold: IN_VIEW }
 	)
 	frames.forEach((frame) => sight.observe(frame))
 
@@ -65,6 +73,14 @@ export function startClips() {
 		/** Whether there are clips to play at all. */
 		play: !calm,
 		ahead: (url: string) => void (calm || load(url).catch(() => {})),
+		/** Takes the clip off the frame: what comes next has its own, and starts it from the beginning. */
+		rest(frame: HTMLElement) {
+			const video = frame.querySelector('video')!
+			delete frame.dataset.clip
+			delete frame.dataset.rolling
+			delete video.dataset.of
+			video.pause()
+		},
 		swap(frame: HTMLElement, url: string) {
 			frame.dataset.clip = url
 			void roll(frame)
