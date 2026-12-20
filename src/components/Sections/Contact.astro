@@ -220,6 +220,16 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 		}
 	}
 	@media (max-width: 639px) {
+		section {
+			--air: clamp(0rem, calc(10svh - 4.25rem), 1.75rem);
+			padding-top: calc(2.5rem + var(--air));
+		}
+		.call {
+			gap: calc(1rem + var(--air) * 0.3);
+		}
+		.view {
+			margin-top: 0;
+		}
 		.row {
 			display: contents;
 		}

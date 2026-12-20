@@ -34,7 +34,13 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 		<div class="steps" role="group" aria-label={t('experience.title')} data-solid>
 			{
 				path.map(({ years }, stage) => (
-					<button type="button" aria-current={stage === 0 ? 'step' : undefined} data-step={stage}>
+					<button
+						type="button"
+						aria-current={stage === 0 ? 'step' : undefined}
+						data-step={stage}
+						data-tone={layers[stage].tone}
+						style={`--stage: ${stage}`}
+					>
 						<span>{years[lang].split(' – ')[0]}</span>
 						<b class="part" data-tone={layers[stage].tone}>
 							{layers[stage].title}
@@ -109,7 +115,10 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 	import { reducedMotion } from '@components/Field/glyphs'
 
 	let stop = () => {}
-	/** The step and the stage under the drawing follow each other, and go on by themselves until someone takes over. */
+	/**
+	 * The staircase starts empty and one front fills it from the first step to the last; the stage under it is the one
+	 * of the step the front is on. Full, it empties the same way and begins again, until someone takes over.
+	 */
 	const follow = () => {
 		stop()
 		const stairs = document.querySelector<HTMLElement>('.stairs')
@@ -117,38 +126,76 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 		const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-steps]')
 		if (!stairs || !board || !toggle) return
 		const steps = [...board.querySelectorAll<HTMLElement>('[data-step]')]
+		const [first, second] = stairs.children as unknown as HTMLElement[]
+		// after the last stage comes the first one again, so the texts always go forward
+		const again = first.cloneNode(true) as HTMLElement
+		again.dataset.again = ''
+		again.inert = true
+		stairs.append(again)
+
+		let now = 0
+		let touched = false
+		const pitch = () => second.offsetLeft - first.offsetLeft
 		const go = (to: number, behavior: ScrollBehavior) => {
-			const [first, second] = stairs.children as unknown as HTMLElement[]
-			stairs.scrollTo({ left: to * (second.offsetLeft - first.offsetLeft), behavior })
+			touched = false
+			stairs.scrollTo({ left: to * pitch(), behavior })
 		}
-		// the clock is the line that fills up on the step, as in the slideshow of the first section
-		const play = (on: boolean) => {
-			board.toggleAttribute('data-auto', on)
+		const reach = (to: number) => {
+			now = to
+			steps.forEach((step, i) => {
+				step.toggleAttribute('data-done', i < to)
+				if (i !== to) step.removeAttribute('aria-current')
+				else if (!step.hasAttribute('aria-current')) step.setAttribute('aria-current', 'step')
+			})
+		}
+		const tell = (on: boolean) => {
 			toggle.toggleAttribute('data-on', on)
 			toggle.setAttribute('aria-label', (on ? toggle.dataset.pause : toggle.dataset.play)!)
 		}
+		const advance = () => {
+			if (now + 1 === steps.length) return board.setAttribute('data-drain', '')
+			reach(now + 1)
+			go(now, 'smooth')
+		}
+		/** Whoever picks a stage sees the staircase full up to it, and still. */
+		const takeOver = () => {
+			for (const state of ['data-clock', 'data-drain', 'data-paused']) board.removeAttribute(state)
+			tell(false)
+		}
+		const play = (on: boolean) => {
+			tell(on)
+			board.toggleAttribute('data-paused', !on)
+			if (!on || board.hasAttribute('data-clock')) return
+			board.setAttribute('data-clock', '')
+			advance()
+		}
 		steps.forEach((step, i) => {
 			step.addEventListener('click', () => {
-				play(false)
+				takeOver()
 				go(i, reducedMotion() ? 'instant' : 'smooth')
+				reach(i)
 			})
-			// back to the beginning at once: going through all of them again would be dizzying
 			step.addEventListener('animationend', ({ animationName }) => {
-				if (!animationName.includes('stay')) return
-				if (i + 1 < steps.length) go(i + 1, 'smooth')
-				else go(0, 'instant')
+				if (animationName.includes('stay')) advance()
+				if (animationName.includes('leave') && i + 1 === steps.length) {
+					board.removeAttribute('data-drain')
+					reach(0)
+				}
 			})
 		})
-		stairs.addEventListener('pointerdown', () => play(false), { passive: true })
-		toggle.addEventListener('click', () => play(!board.hasAttribute('data-auto')))
+		steps[0].addEventListener('animationstart', ({ animationName }) => {
+			if (animationName.includes('leave')) go(steps.length, 'smooth')
+		})
+		toggle.addEventListener('click', () => play(!toggle.hasAttribute('data-on')))
+		stairs.addEventListener('pointerdown', () => (touched = true), { passive: true })
 		stairs.addEventListener(
 			'scroll',
 			() => {
-				const now = Math.round((stairs.scrollLeft / stairs.scrollWidth) * steps.length)
-				steps.forEach((step, i) => {
-					if (i !== now) step.removeAttribute('aria-current')
-					else if (!step.hasAttribute('aria-current')) step.setAttribute('aria-current', 'step')
-				})
+				const at = stairs.scrollLeft / pitch()
+				if (touched) takeOver()
+				if (touched) reach(Math.round(at) % steps.length)
+				// the repeated stage gives way to the one it repeats, which looks the same
+				if (at > steps.length - 0.01) stairs.scrollTo({ left: 0, behavior: 'instant' })
 			},
 			{ passive: true }
 		)
@@ -158,9 +205,11 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 		)
 		sight.observe(stairs)
 		stop = () => sight.disconnect()
+		board.setAttribute('data-live', '')
 		if (reducedMotion()) return
 		toggle.hidden = false
-		play(true)
+		board.setAttribute('data-clock', '')
+		tell(true)
 	}
 	document.addEventListener('astro:page-load', follow)
 </script>
@@ -258,12 +307,29 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 			clip-path: inset(0);
 		}
 	}
-	@keyframes stay {
+	@keyframes drain {
 		from {
-			scale: 0 1;
+			clip-path: inset(0);
 		}
 		to {
-			scale: 1;
+			clip-path: inset(0 0 0 100%);
+		}
+	}
+	/* the same two for the line on top of a step, which is also the clock */
+	@keyframes stay {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0);
+		}
+	}
+	@keyframes leave {
+		from {
+			clip-path: inset(0);
+		}
+		to {
+			clip-path: inset(0 0 0 100%);
 		}
 	}
 	/* with little width the staircase stays whole and small; under it, one stage at a time */
@@ -302,41 +368,54 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 		}
 		.steps .layer {
 			height: var(--rise);
-			opacity: 0.55;
+			background: rgb(var(--mood) / 0.1);
 		}
 		.steps .layer.new {
-			border-top: 3px solid rgb(var(--mood));
-			border-left: 3px solid rgb(var(--mood));
-		}
-		.steps [aria-current] .layer {
-			opacity: 1;
+			border-top: 3px solid rgb(var(--mood) / 0.35);
+			border-left: 3px solid rgb(var(--mood) / 0.35);
 		}
 		.steps [aria-current] span {
 			color: rgb(var(--color-text));
 			font-weight: 700;
 		}
-		/* how long this stage has left */
-		.steps [aria-current]::after {
+		/* the line on top of a step, as full as the step */
+		.steps button::after {
 			position: absolute;
 			top: 1.525rem;
 			right: 0;
 			left: 0;
 			height: 3px;
-			background: rgb(var(--color-text));
+			background: rgb(var(--mood));
 			content: '';
-			scale: 0 1;
-			transform-origin: left;
 		}
-		.steps[data-auto] [aria-current]::after {
-			animation: stay 6.5s steps(130);
+		/* empty until the front gets there */
+		.steps[data-live] button:not([data-done], [aria-current]) .layer::before,
+		.steps[data-live] button:not([data-done], [aria-current])::after {
+			clip-path: inset(0 100% 0 0);
 		}
-		/* and the step fills up with it */
-		.steps[data-auto] [aria-current] .layer::before {
-			animation: fill 6.5s steps(130);
+		.steps[data-live] button:not([data-done], [aria-current]) .part {
+			color: rgb(var(--color-text-soft));
 		}
-		.steps[data-away] [aria-current] .layer::before,
-		.steps[data-away] [aria-current]::after {
-			animation-play-state: paused;
+		.steps:not([data-clock]) .layer::before,
+		.steps:not([data-clock]) button::after {
+			transition: clip-path 0.35s;
+		}
+		/* in steps: smooth, it would repaint the whole page at every refresh */
+		.steps[data-clock]:not([data-drain]) [aria-current] .layer::before {
+			animation: fill 6s steps(120) both;
+		}
+		.steps[data-clock]:not([data-drain]) [aria-current]::after {
+			animation: stay 6s steps(120) both;
+		}
+		.steps[data-drain] .layer::before {
+			animation: drain 0.4s steps(16) calc(0.9s + var(--stage) * 0.4s) both;
+		}
+		.steps[data-drain] button::after {
+			animation: leave 0.4s steps(16) calc(0.9s + var(--stage) * 0.4s) both;
+		}
+		.steps:is([data-paused], [data-away]) .layer::before,
+		.steps:is([data-paused], [data-away]) button::after {
+			animation-play-state: paused !important;
 		}
 		.base button:not([hidden]) {
 			display: grid;
@@ -444,7 +523,8 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 	}
 	/* four steps up: the title takes the place above the low ones */
 	@media (min-width: 1024px) {
-		.steps {
+		.steps,
+		.stairs :global([data-again]) {
 			display: none;
 		}
 		.story {

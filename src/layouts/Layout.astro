@@ -255,10 +255,11 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		color: rgb(var(--mood-ink));
 	}
 
-	/* a section starts right under the fixed header and takes at least what the header leaves of the screen */
+	/* a section starts right under the fixed header and takes at least what the header leaves of the screen:
+	   the tall one, since on a phone the bar of the browser is gone by the time anyone gets there */
 	:root {
 		--header: 5rem;
-		--screen: calc(100svh - var(--header));
+		--screen: calc(100lvh - var(--header));
 	}
 	@media (max-width: 767px) {
 		:root {
