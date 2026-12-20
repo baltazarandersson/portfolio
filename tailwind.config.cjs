@@ -18,8 +18,8 @@ module.exports = {
 				}
 			},
 			fontFamily: {
-				heming: ['Heming Variable', 'ui-monospace', 'monospace'],
-				helvetica: ['Helvetica Light', 'ui-monospace', 'monospace']
+				title: ['Oxanium', 'ui-sans-serif', 'sans-serif'],
+				sans: ['Chakra Petch', 'ui-sans-serif', 'system-ui', 'sans-serif']
 			}
 		}
 	},

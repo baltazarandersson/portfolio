@@ -1,39 +1,28 @@
 <script lang="ts">
-	import { getActiveNavSection, getNavSectionId } from '@utils/getNavSection'
-	import { throttle } from '@utils/throttle'
+	import { getNavSectionId } from '@utils/getNavSection'
 	import { closeDrawer } from 'src/store/drawer'
+	import { activeSection } from 'src/store/section'
 	import type { SectionType } from 'types/index'
 
 	export let section: SectionType
+	export let label: string
 	export let lang: 'en' | 'es' = 'en'
-	const sectionId = getNavSectionId(section)
-	const parseSection = (section: SectionType) => section.charAt(0).toUpperCase() + section.slice(1)
-	const isExternalSection = section === 'blog'
-	const localePrefix = lang === 'es' ? '/es' : ''
 
-	export let label: string = parseSection(section)
+	const home = lang === 'es' ? '/es/' : '/'
+	const href = section === 'blog' ? `${home}blog/` : `${home}#${section}`
 
-	let activeSectionId: string | undefined
-
-	const updateActiveSection = throttle(() => {
-		if (typeof document !== 'undefined') {
-			activeSectionId = getActiveNavSection()?.getAttribute('id') ?? undefined
-		}
-	})
-
-	updateActiveSection()
+	// the name is a way back to the top, not one more section: it never lights up
+	$: isActive = section !== 'presentation' && $activeSection === section
 </script>
-
-<svelte:window on:scroll={updateActiveSection} on:resize={updateActiveSection} />
 
 <a
 	on:click={closeDrawer}
-	href={isExternalSection ? `${localePrefix}/blog/` : `${localePrefix}/#${section}`}
-	aria-current={activeSectionId === sectionId ? 'location' : undefined}
-	class={`rounded-sm text-lg decoration-transparent transition hover:text-orange-500 hover:decoration-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:hover:text-orange-400 dark:focus-visible:ring-orange-400 dark:focus-visible:ring-offset-zinc-900 ${
-		activeSectionId === sectionId ? 'text-orange-500 dark:text-orange-400' : 'underline'
+	{href}
+	aria-current={isActive ? 'location' : undefined}
+	class={`whitespace-nowrap rounded-sm text-base lg:text-lg decoration-transparent transition hover:text-orange-500 hover:decoration-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:hover:text-orange-400 dark:focus-visible:ring-orange-400 dark:focus-visible:ring-offset-zinc-900 ${
+		isActive ? 'lit' : 'underline'
 	}`}
-	id={sectionId}
+	id={getNavSectionId(section)}
 >
 	{label}
 </a>

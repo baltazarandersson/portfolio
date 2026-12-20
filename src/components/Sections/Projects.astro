@@ -1,19 +1,180 @@
 ---
-import Section from '@components/Section.astro'
-import ProjectList from '@components/ProjectList/index.astro'
+import ActionLink from '@components/ActionLink.astro'
+import Icon from '@components/Icon.astro'
+import TechnologiesList from '@components/TechnologiesList/index.astro'
+import { getLang, useTranslations } from '@i18n/utils'
 import { getProjects } from '@services/projects'
-import type { SectionType } from 'types/index'
-import { getLang } from '@i18n/utils'
+import { Image } from 'astro:assets'
 
-interface Props {
-	id?: SectionType
-}
-
-const { id = '' } = Astro.props
-
-const projects = await getProjects(getLang(Astro.currentLocale))
+const lang = getLang(Astro.currentLocale)
+const t = useTranslations(lang)
+const projects = await getProjects(lang)
 ---
 
-<Section id={id} class="flex flex-col">
-	<ProjectList {projects} />
-</Section>
+<section id="projects" class="landing-section p-home" data-field="0.5">
+	<canvas data-ambient aria-hidden="true"></canvas>
+	<h2 class="home-title">{t('projects.title')}</h2>
+	<div class="list">
+		{
+			projects.map(
+				({ id, title, picture, pictureClip, description, detail, tags, deploy, repository }) => (
+					<article data-tone={id}>
+						<ActionLink
+							href={deploy}
+							class="frame"
+							data-forms="arrive"
+							data-clip={pictureClip}
+							tabindex="-1"
+							aria-hidden="true"
+						>
+							<Image
+								src={picture}
+								alt=""
+								loading="eager"
+								fetchpriority="low"
+								widths={[480, 800, 1120]}
+								sizes="(min-width: 1024px) 24rem, (min-width: 700px) 40vw, 92vw"
+							/>
+							<video muted loop playsinline preload="none" />
+							<canvas hidden />
+						</ActionLink>
+						<div class="what">
+							<h3>{title}</h3>
+							<div class="links">
+								<ActionLink href={deploy} ariaLabel={`${t('projects.visit')}: ${title}`}>
+									{t('projects.visit')}
+									<Icon name="arrow" />
+								</ActionLink>
+								{repository && (
+									<ActionLink href={repository} ariaLabel={`${t('projects.code')}: ${title}`}>
+										<Icon name="github" />
+										<span>{t('projects.code')}</span>
+									</ActionLink>
+								)}
+							</div>
+						</div>
+						<p>{description}</p>
+						<p class="why">{detail}</p>
+						<TechnologiesList technologies={tags} showLabels />
+					</article>
+				)
+			)
+		}
+	</div>
+</section>
+
+<style>
+	/* the three at once, in one screen */
+	section {
+		position: relative;
+		display: grid;
+		align-content: center;
+		gap: clamp(1.25rem, 3svh, 2.25rem);
+		min-height: calc(100svh - 5rem);
+		padding-block: 3rem 2.5rem;
+	}
+	.list {
+		display: grid;
+		gap: 3rem clamp(1.75rem, 2.6vw, 3rem);
+	}
+	article {
+		display: flex;
+		flex-direction: column;
+		gap: 0.75rem;
+	}
+	.what {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0 1rem;
+	}
+	h3 {
+		color: rgb(var(--mood-ink));
+		font-size: 1.625rem;
+		font-weight: 700;
+		line-height: 1.15;
+	}
+	p {
+		font-size: 1.0625rem;
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+	.why {
+		color: rgb(var(--color-text-soft));
+		font-size: 1rem;
+	}
+	article > :global(ul) {
+		margin-top: auto;
+		padding-top: 0.25rem;
+	}
+	.links {
+		display: flex;
+		gap: 1.25rem;
+	}
+	.links :global(a) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--mood));
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.35em;
+	}
+	@media (min-width: 1024px) {
+		.list {
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+		}
+	}
+	/* where it would not fit, what each one does is enough */
+	@media (max-width: 699px), (min-width: 1024px) and (max-height: 859px) {
+		.why {
+			display: none;
+		}
+	}
+	/* name and links always on one line: the code is its icon */
+	@media (max-width: 699px) {
+		section {
+			min-height: 0;
+			padding-block: 2.5rem;
+		}
+		.list {
+			gap: 2.5rem;
+		}
+		article {
+			gap: 0.35rem;
+		}
+		article > :global(ul) {
+			padding-top: 0.6rem;
+		}
+		.what {
+			flex-wrap: nowrap;
+			margin-top: 0.35rem;
+		}
+		.links {
+			gap: 0.5rem;
+		}
+		.links :global(a) {
+			min-width: 2.75rem;
+			justify-content: center;
+		}
+	}
+	@media (max-width: 699px), (min-width: 1024px) and (max-width: 1279px) {
+		.links span {
+			display: none;
+		}
+	}
+	@media (min-width: 700px) and (max-width: 1023px) {
+		article {
+			display: grid;
+			grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+			column-gap: 2rem;
+		}
+		article > :global(.frame) {
+			grid-row: span 4;
+			align-self: start;
+		}
+	}
+</style>

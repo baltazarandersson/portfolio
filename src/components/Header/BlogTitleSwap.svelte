@@ -46,10 +46,10 @@
 	})
 </script>
 
-<div class="relative grid text-lg font-heming">
+<div class="relative grid items-center whitespace-nowrap text-base md:text-lg">
 	<a
 		href={homeHref}
-		class="col-start-1 row-start-1 rounded-sm transition-opacity duration-200 hover:text-orange-500 motion-reduce:transition-none dark:hover:text-orange-400"
+		class="col-start-1 row-start-1 flex min-h-11 items-center rounded-sm transition-opacity duration-200 hover:text-orange-500 motion-reduce:transition-none dark:hover:text-orange-400"
 		class:pointer-events-none={showBack}
 		style:opacity={showBack ? 0 : 1}
 		aria-hidden={showBack}
@@ -60,7 +60,7 @@
 	<a
 		href={backHref}
 		aria-label={backLabel}
-		class="col-start-1 row-start-1 flex items-center gap-1.5 rounded-sm transition-[opacity,color] duration-200 hover:text-orange-500 active:text-orange-500 motion-reduce:transition-none dark:hover:text-orange-400 dark:active:text-orange-400"
+		class="col-start-1 row-start-1 flex min-h-11 items-center gap-1.5 rounded-sm transition-[opacity,color] duration-200 hover:text-orange-500 active:text-orange-500 motion-reduce:transition-none dark:hover:text-orange-400 dark:active:text-orange-400"
 		class:pointer-events-none={!showBack}
 		style:opacity={showBack ? 1 : 0}
 		aria-hidden={!showBack}

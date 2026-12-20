@@ -5,6 +5,7 @@ publishedAt: 2026-06-02
 readingTime: 8 min read
 language: en
 translationKey: handoff-state
+draft: true
 tags:
   - Sample post
   - Blog engine test
@@ -78,40 +79,40 @@ const nextActionByStatus: Record<HandoffStatus, string> = {
 
 <figure class="not-prose my-8 overflow-hidden rounded-[1.75rem] border border-border bg-surface-muted/65 shadow-sm backdrop-blur-md dark:border-indigo-50/10 dark:bg-zinc-950/40 sm:my-10">
 	<div class="border-b border-border/80 bg-gradient-to-br from-primary/10 via-surface-elevated/70 to-surface-muted/90 px-5 py-6 dark:border-indigo-50/10 dark:from-primary/15 dark:via-zinc-950/30 dark:to-zinc-950/60 sm:px-6 sm:py-7 lg:px-7">
-		<p class="font-heming text-[0.72rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Article visual fixture</p>
+		<p class="text-[0.72rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Article visual fixture</p>
 		<div class="mt-3 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
 			<div class="max-w-2xl">
-				<p class="font-heming text-2xl leading-tight text-foreground dark:text-indigo-50">Visible state, clear action, audit in the background</p>
+				<p class="text-2xl leading-tight text-foreground dark:text-indigo-50">Visible state, clear action, audit in the background</p>
 				<p class="mt-2 text-sm leading-6 text-muted dark:text-indigo-100/70">A local fixture with the same rhythm, surfaces, and spacing used by the newer light-mode layout.</p>
 			</div>
-			<p class="inline-flex w-fit items-center rounded-full border border-border bg-surface-elevated/80 px-3.5 py-1.5 font-heming text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary dark:border-zinc-800 dark:bg-zinc-950/35">Handoff mock</p>
+			<p class="inline-flex w-fit items-center rounded-full border border-border bg-surface-elevated/80 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary dark:border-zinc-800 dark:bg-zinc-950/35">Handoff mock</p>
 		</div>
 	</div>
 	<div class="grid gap-4 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.95fr)] lg:p-7">
 		<div class="rounded-2xl border border-border bg-surface-elevated/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/35 sm:p-6">
-			<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Status</p>
-			<p class="mt-3 font-heming text-xl leading-tight text-foreground dark:text-indigo-50">Ready to send</p>
+			<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Status</p>
+			<p class="mt-3 text-xl leading-tight text-foreground dark:text-indigo-50">Ready to send</p>
 			<p class="mt-3 text-sm leading-6 text-muted dark:text-zinc-400">The interface shows the outcome of the flow without explaining the full history.</p>
 			<div class="mt-5 border-t border-border/80 pt-4 dark:border-zinc-800">
-				<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Next step</p>
+				<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Next step</p>
 				<p class="mt-1 text-sm font-medium text-foreground dark:text-zinc-200">Send confirmation</p>
 			</div>
 		</div>
 		<div class="rounded-2xl border border-border bg-surface-elevated/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/35 sm:p-6">
-			<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Waiting</p>
-			<p class="mt-3 font-heming text-xl leading-tight text-foreground dark:text-indigo-50">Waiting on approval</p>
+			<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Waiting</p>
+			<p class="mt-3 text-xl leading-tight text-foreground dark:text-indigo-50">Waiting on approval</p>
 			<p class="mt-3 text-sm leading-6 text-muted dark:text-zinc-400">The state stays easy to scan even when there is nothing to execute yet.</p>
 			<div class="mt-5 border-t border-border/80 pt-4 dark:border-zinc-800">
-				<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Follow-up</p>
+				<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Follow-up</p>
 				<p class="mt-1 text-sm font-medium text-foreground dark:text-zinc-200">Check again in 2 hours</p>
 			</div>
 		</div>
 		<div class="rounded-2xl border border-border bg-surface-elevated/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/35 sm:p-6">
-			<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Audit</p>
-			<p class="mt-3 font-heming text-xl leading-tight text-foreground dark:text-indigo-50">Muted activity log</p>
+			<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Audit</p>
+			<p class="mt-3 text-xl leading-tight text-foreground dark:text-indigo-50">Muted activity log</p>
 			<p class="mt-3 text-sm leading-6 text-muted dark:text-zinc-400">The detail exists, but it does not compete with the current operational choice.</p>
 			<div class="mt-5 border-t border-border/80 pt-4 dark:border-zinc-800">
-				<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Latest intervention</p>
+				<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Latest intervention</p>
 				<p class="mt-1 text-sm font-medium text-foreground dark:text-zinc-200">Reviewed by operations</p>
 			</div>
 		</div>

@@ -1,167 +1,97 @@
 import type { TagKeys, TagType } from 'types/tags'
 
-const jsIcon = '/images/icons/javascript.svg'
 const reactIcon = '/images/icons/react.svg'
-const styledComponentsIcon = '/images/icons/styled-components.png'
 const tailwindIcon = '/images/icons/tailwind.svg'
-const vercelIcon = '/images/icons/vercel.svg'
-const firebaseIcon = '/images/icons/firebase.svg'
-const reduxIcon = '/images/icons/redux.svg'
 const nextIcon = '/images/icons/next.svg'
 const cypressIcon = '/images/icons/cypress.svg'
 const typescriptIcon = '/images/icons/typescript.svg'
 const astroIcon = '/images/icons/astro.svg'
 const astroIconDark = '/images/icons/astro-dark.svg'
-const svelteIcon = '/images/icons/svelte.svg'
 const gitIcon = '/images/icons/git.svg'
 const nodeIcon = '/images/icons/nodejs.svg'
 const nestjsIcon = '/images/icons/nestjs.svg'
 const dockerIcon = '/images/icons/docker.svg'
-const databaseIcon = '/images/icons/database.svg'
 const opencodeIcon = '/images/icons/opencode.svg'
 const codexIcon = '/images/icons/codex.svg'
 const claudeIcon = '/images/icons/claude.svg'
-const kiloCodeIcon = '/images/icons/kilocode.svg'
+const pythonIcon = '/images/icons/python.svg'
+const threeIcon = '/images/icons/threejs.svg'
+const postgresqlIcon = '/images/icons/postgresql.svg'
+const githubActionsIcon = '/images/icons/githubactions.svg'
 
 const tags: Record<TagKeys, TagType> = {
 	react: {
 		title: 'React',
-		alt: 'react',
-		icon: reactIcon,
-		source: 'https://es.reactjs.org/'
-	},
-	styled_components: {
-		title: 'styled-components',
-		alt: 'styled-components',
-		icon: styledComponentsIcon,
-		source: 'https://styled-components.com/'
+		icon: reactIcon
 	},
 	tailwind: {
 		title: 'Tailwind.css',
-		alt: 'tailwind',
-		icon: tailwindIcon,
-		source: 'https://tailwindcss.com/'
-	},
-	vercel: {
-		title: 'Vercel',
-		alt: 'vercel',
-		icon: vercelIcon,
-		iconClass: 'dark:invert',
-		source: 'https://vercel.com/'
-	},
-	firebase: {
-		title: 'Firebase',
-		alt: 'firebase',
-		icon: firebaseIcon,
-		source: 'https://firebase.google.com/'
-	},
-	redux: {
-		title: 'Redux',
-		alt: 'redux',
-		icon: reduxIcon,
-		source: 'https://es.redux.js.org/'
+		icon: tailwindIcon
 	},
 	next: {
 		title: 'Next.js',
-		alt: 'next',
 		icon: nextIcon,
-		iconClass: 'dark:invert',
-		source: 'https://nextjs.org/'
+		iconClass: 'dark:invert'
 	},
 	cypress: {
 		title: 'Cypress',
-		alt: 'cypress',
 		icon: cypressIcon,
-		iconClass: 'dark:invert',
-		source: 'https://www.cypress.io/'
-	},
-	javascript: {
-		title: 'javascript',
-		alt: 'javascript',
-		icon: jsIcon,
-		source: 'https://js.org/index.html'
+		iconClass: 'dark:invert'
 	},
 	typescript: {
 		title: 'TypeScript',
-		alt: 'typescript',
-		icon: typescriptIcon,
-		source: 'https://www.typescriptlang.org/'
+		icon: typescriptIcon
 	},
 	astro: {
 		title: 'Astro',
-		alt: 'astro',
 		icon: astroIcon,
-		iconDark: astroIconDark,
-		source: 'https://astro.build/'
-	},
-	svelte: {
-		title: 'Svelte',
-		alt: 'svelte',
-		icon: svelteIcon,
-		source: 'https://svelte.dev/'
+		iconDark: astroIconDark
 	},
 	git: {
 		title: 'Git',
-		alt: 'git',
-		icon: gitIcon,
-		source: 'https://git-scm.com/'
+		icon: gitIcon
 	},
 	node: {
 		title: 'Node.js',
-		alt: 'node',
-		icon: nodeIcon,
-		source: 'https://nodejs.org/'
+		icon: nodeIcon
 	},
 	nestjs: {
 		title: 'NestJS',
-		alt: 'nestjs',
-		icon: nestjsIcon,
-		source: 'https://nestjs.com/'
+		icon: nestjsIcon
 	},
 	docker: {
 		title: 'Docker',
-		alt: 'docker',
-		icon: dockerIcon,
-		source: 'https://www.docker.com/'
-	},
-	databases: {
-		title: 'Databases',
-		alt: 'databases',
-		icon: databaseIcon,
-		iconClass: 'dark:invert',
-		source: 'https://developer.mozilla.org/en-US/docs/Glossary/Database'
-	},
-	linux: {
-		title: 'Linux',
-		alt: 'linux',
-		shortLabel: 'Lx',
-		source: 'https://www.linux.org/'
+		icon: dockerIcon
 	},
 	open_code: {
 		title: 'OpenCode',
-		alt: 'opencode',
 		icon: opencodeIcon,
-		iconClass: 'dark:invert',
-		source: 'https://opencode.ai/'
+		iconClass: 'dark:invert'
 	},
 	codex: {
 		title: 'Codex',
-		alt: 'codex',
-		icon: codexIcon,
-		source: 'https://openai.com/codex/'
+		icon: codexIcon
 	},
 	claude_code: {
 		title: 'Claude Code',
-		alt: 'claude code',
-		icon: claudeIcon,
-		source: 'https://www.anthropic.com/claude-code'
+		icon: claudeIcon
 	},
-	kilo_code: {
-		title: 'Kilo Code',
-		alt: 'kilo code',
-		icon: kiloCodeIcon,
-		iconClass: 'dark:invert',
-		source: 'https://kilocode.ai/'
+	python: {
+		title: 'Python',
+		icon: pythonIcon
+	},
+	three: {
+		title: 'Three.js',
+		icon: threeIcon,
+		iconClass: 'dark:invert'
+	},
+	postgresql: {
+		title: 'PostgreSQL',
+		icon: postgresqlIcon
+	},
+	github_actions: {
+		title: 'GitHub Actions',
+		icon: githubActionsIcon
 	}
 }
 

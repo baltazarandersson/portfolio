@@ -1,0 +1,519 @@
+---
+import ActionLink from '@components/ActionLink.astro'
+import Fit from '@components/Fit.astro'
+import Icon from '@components/Icon.astro'
+import { getLang, useTranslations } from '@i18n/utils'
+import { getProjects } from '@services/projects'
+import { getImage } from 'astro:assets'
+
+const lang = getLang(Astro.currentLocale)
+const t = useTranslations(lang)
+const products = await Promise.all(
+	(await getProjects(lang)).map(async (project) => ({
+		...project,
+		image: (await getImage({ src: project.thumbnail, width: 1120, format: 'avif', quality: 60 }))
+			.src
+	}))
+)
+const [first] = products
+// nine waves under the name
+const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8 -6').join('')}`
+---
+
+<section
+	id="presentation"
+	class="landing-section p-home hero"
+	data-field="0.8"
+	data-mood={first.id}
+>
+	<canvas data-ambient aria-hidden="true"></canvas>
+	<div class="words">
+		<div class="about">
+			<h1>
+				{t('presentation.greeting')}<br />
+				<Fit long={t('presentation.intro')} short={t('presentation.intro.short')} />{' '}
+				<span class="me"
+					>Baltazar<svg viewBox="0 0 180 10" preserveAspectRatio="none" aria-hidden="true"
+						><path d={wave}></path></svg
+					></span
+				>
+			</h1>
+			<p><Fit long={t('presentation.detail')} short={t('presentation.detail.short')} /></p>
+		</div>
+		<div class="actions">
+			<ActionLink href="#contact" class="solid">{t('presentation.write')}</ActionLink>
+			<ActionLink href="#projects" class="quiet">{t('presentation.work')}</ActionLink>
+		</div>
+	</div>
+
+	<div class="products" data-hero data-solid>
+		<div class="card">
+			<a
+				class="frame"
+				data-forms="hero"
+				data-waiting="soon"
+				data-clip={first.clip}
+				href={first.deploy}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label={`${t('projects.visit')}: ${first.title}`}
+			>
+				<img src={first.image} alt="" width="1120" height="700" fetchpriority="high" />
+				<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+				<canvas hidden aria-hidden="true"></canvas>
+				<span class="open">{t('projects.visit')} <Icon name="arrow" /></span>
+			</a>
+			<div class="controls">
+				<div class="picker" role="group" aria-label={t('presentation.pick')}>
+					{
+						products.map(({ id, title, subject, image, clip, deploy }, i) => (
+							<button
+								type="button"
+								data-product={id}
+								data-image={image}
+								data-film={clip}
+								data-deploy={deploy}
+								data-label={`${t('projects.visit')}: ${title}`}
+								aria-pressed={i === 0 ? 'true' : 'false'}
+							>
+								<b>{title}</b>
+								<span>{subject}</span>
+							</button>
+						))
+					}
+				</div>
+				<button
+					type="button"
+					class="auto"
+					data-toggle
+					data-pause={t('presentation.pause')}
+					data-play={t('presentation.play')}
+					aria-label={t('presentation.pause')}
+					hidden
+				>
+					<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">
+						<path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z"></path>
+						<path class="play" d="M5 2.5v11l8.5-5.5z"></path>
+					</svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<script>
+	import { startClips } from '@components/Field/clips'
+	import { form, formOnArrival, warm } from '@components/Field/form'
+	import { reducedMotion } from '@components/Field/glyphs'
+
+	let stop = () => {}
+
+	const setUp = () => {
+		stop()
+		const stopArrivals = formOnArrival()
+		const clips = startClips()
+		stop = () => {
+			stopArrivals()
+			clips.stop()
+		}
+		const hero = document.querySelector<HTMLElement>('[data-hero]')
+		if (!hero) return
+		const section = hero.closest('section')!
+		const frame = hero.querySelector<HTMLAnchorElement>('.frame')!
+		const shown = frame.querySelector('img')!
+		const video = frame.querySelector('video')!
+		const toggle = hero.querySelector<HTMLButtonElement>('[data-toggle]')!
+		const buttons = [...hero.querySelectorAll<HTMLButtonElement>('[data-product]')]
+
+		const load = (button: HTMLButtonElement) => {
+			const image = new Image()
+			image.src = button.dataset.image!
+			return image
+		}
+		const show = async (button: HTMLButtonElement) => {
+			if (button.getAttribute('aria-pressed') === 'true') return
+			const { product, deploy, label, film } = button.dataset
+			buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
+			section.dataset.mood = product
+			document.dispatchEvent(new Event('field:change'))
+			frame.href = deploy!
+			frame.setAttribute('aria-label', label!)
+			const next = load(button)
+			await next.decode().catch(() => {})
+			if (section.dataset.mood !== product) return
+			// what is on the frame now, be it the picture or a moment of its clip
+			const changed = form(frame, next, 'rolling' in frame.dataset ? video : shown)
+			// the canvas covers the frame while the picture underneath is swapped
+			requestAnimationFrame(() =>
+				requestAnimationFrame(() => {
+					shown.src = next.src
+					delete frame.dataset.rolling
+				})
+			)
+			await changed
+			if (section.dataset.mood === product) clips.swap(frame, film!)
+		}
+
+		/** Everything a change needs is decoded and uploaded while nothing moves. */
+		const ready = (button: HTMLButtonElement) => {
+			void warm(load(button))
+			clips.ahead(button.dataset.film!)
+		}
+
+		// The slideshow's clock is the progress bar of the pressed button: pausing one pauses the other.
+		const auto = (on: boolean) => hero.toggleAttribute('data-auto', on)
+		/** Its button stops whatever moves, be it the slideshow or only the clip of the chosen product. */
+		const tell = (on: boolean) => {
+			toggle.toggleAttribute('data-on', on)
+			toggle.setAttribute('aria-label', (on ? toggle.dataset.pause : toggle.dataset.play)!)
+		}
+		buttons.forEach((button, i) => {
+			button.addEventListener('click', () => {
+				auto(false)
+				clips.hold(false)
+				tell(clips.play)
+				void show(button)
+			})
+			button.addEventListener('animationend', () => {
+				const next = buttons[(i + 1) % buttons.length]
+				ready(buttons[(i + 2) % buttons.length])
+				void show(next)
+			})
+		})
+		toggle.addEventListener('click', () => {
+			const on = !toggle.hasAttribute('data-on')
+			auto(on)
+			clips.hold(!on)
+			tell(on)
+		})
+		const sight = new IntersectionObserver(([entry]) =>
+			hero.toggleAttribute('data-away', !entry.isIntersecting)
+		)
+		sight.observe(frame)
+		stop = () => {
+			stopArrivals()
+			clips.stop()
+			sight.disconnect()
+		}
+
+		void form(frame, shown)
+		if (reducedMotion()) return
+		toggle.hidden = false
+		auto(true)
+		tell(true)
+		ready(buttons[1])
+	}
+	document.addEventListener('astro:page-load', setUp)
+</script>
+
+<style>
+	.hero {
+		position: relative;
+		display: grid;
+		align-content: center;
+		gap: 2.5rem;
+		min-height: min(100svh, 56rem);
+		padding-block: 7rem 3rem;
+	}
+	.words {
+		display: grid;
+		align-content: center;
+		justify-items: start;
+	}
+	/* who I am and what I do, read in one go */
+	h1 {
+		font-family: var(--title);
+		font-size: min(9.6vw, calc(clamp(2rem, 4.1vw, 4.5rem) * var(--title-size)));
+		font-weight: var(--title-weight);
+		letter-spacing: -0.02em;
+		line-height: 1.22;
+	}
+	.me {
+		position: relative;
+		display: inline-block;
+	}
+	.me svg {
+		position: absolute;
+		top: 94%;
+		left: 0;
+		overflow: visible;
+		width: 100%;
+		height: 0.17em;
+		fill: none;
+		stroke: rgb(var(--mood));
+		stroke-linecap: round;
+		stroke-width: 0.075em;
+	}
+	.me path {
+		vector-effect: non-scaling-stroke;
+	}
+	.about p {
+		max-width: 46ch;
+		margin-top: 1.75rem;
+		color: rgb(var(--color-text-soft));
+		font-size: clamp(1.125rem, 1.45vw, 1.5rem);
+		line-height: 1.5;
+		text-wrap: pretty;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1.75rem;
+		margin-top: 1.75rem;
+	}
+	.actions :global(a) {
+		display: inline-flex;
+		min-height: 3rem;
+		align-items: center;
+		font-weight: 700;
+	}
+	.actions :global(.solid) {
+		padding-inline: 1.4rem;
+		border-radius: 8px;
+		background: rgb(var(--color-text));
+		color: rgb(var(--color-surface));
+	}
+	.actions :global(.quiet) {
+		text-decoration: underline;
+		text-decoration-thickness: 1px;
+		text-underline-offset: 0.35em;
+	}
+	.products {
+		position: relative;
+		min-width: 0;
+	}
+	/* the next ones wait behind */
+	.products::before,
+	.products::after {
+		position: absolute;
+		inset: -0.6rem 3.5% auto;
+		height: 3rem;
+		border: 1px solid rgb(var(--color-text) / 0.26);
+		border-radius: 12px;
+		background: rgb(var(--color-surface) / 0.5);
+		content: '';
+	}
+	.products::before {
+		inset: -1.15rem 7.5% auto;
+		opacity: 0.6;
+	}
+	.card {
+		position: relative;
+		z-index: 1;
+		overflow: hidden;
+		border: 1px solid rgb(var(--color-text) / 0.26);
+		border-radius: 14px;
+		background: rgb(var(--color-surface));
+		box-shadow: 0 1.75rem 3.5rem -1.75rem rgb(0 0 0 / 0.5);
+	}
+	.frame {
+		border-radius: 0;
+		box-shadow: none;
+	}
+	/* the card cuts what goes past its edge and the picture covers what stays inside: the ring lies on top */
+	.frame:focus-visible::after {
+		position: absolute;
+		inset: 0;
+		box-shadow:
+			inset 0 0 0 4px rgb(var(--mood)),
+			inset 0 0 0 6px rgb(var(--color-surface));
+		content: '';
+	}
+	.open {
+		position: absolute;
+		right: 0.75rem;
+		bottom: 0.75rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.4rem 0.75rem;
+		border-radius: 8px;
+		background: rgb(var(--color-surface) / 0.92);
+		color: rgb(var(--color-text));
+		font-weight: 700;
+		transition:
+			background-color 0.2s,
+			color 0.2s;
+	}
+	.frame:hover .open {
+		background: rgb(var(--color-text));
+		color: rgb(var(--color-surface));
+	}
+	.controls {
+		display: flex;
+	}
+	.picker {
+		display: grid;
+		flex: 1;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	button {
+		position: relative;
+		min-height: 4rem;
+		border-right: 1px solid rgb(var(--color-text) / 0.16);
+		color: rgb(var(--color-text-soft));
+		transition:
+			background-color 0.25s,
+			color 0.25s;
+	}
+	button:hover {
+		background: rgb(var(--color-text) / 0.07);
+		color: rgb(var(--color-text));
+	}
+	button:focus-visible {
+		outline-offset: -4px;
+	}
+	.picker button {
+		display: grid;
+		align-content: center;
+		gap: 0.1rem;
+		padding: 0.6rem 1rem;
+		text-align: left;
+	}
+	.picker button[aria-pressed='true'] {
+		background: rgb(var(--mood) / 0.16);
+		color: rgb(var(--color-text));
+	}
+	/* the line between the picture and its name is the slideshow's clock */
+	.picker button::after {
+		position: absolute;
+		inset: 0 0 auto;
+		height: 3px;
+		background: rgb(var(--mood));
+		content: '';
+		scale: 0 1;
+		transform-origin: left;
+	}
+	.picker button[aria-pressed='true']::after {
+		scale: 1;
+	}
+	[data-auto] .picker button[aria-pressed='true']::after {
+		/* in steps: a smooth bar would repaint the whole page at every refresh */
+		animation: turn 8s steps(160);
+	}
+	[data-away] .picker button::after,
+	.products:has(.frame:hover, :focus-visible) .picker button::after {
+		animation-play-state: paused !important;
+	}
+	@keyframes turn {
+		from {
+			scale: 0 1;
+		}
+	}
+	b {
+		overflow: hidden;
+		font-weight: 700;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.picker span {
+		font-size: 0.875rem;
+		line-height: 1.3;
+		color: rgb(var(--color-text-soft));
+	}
+	.auto {
+		display: grid;
+		flex: none;
+		width: 3.5rem;
+		place-items: center;
+		border-right: 0;
+	}
+	.auto[hidden],
+	.auto .play,
+	.auto:not([data-on]) .pause {
+		display: none;
+	}
+	.auto:not([data-on]) .play {
+		display: inline;
+	}
+	@media (max-width: 639px) {
+		.hero {
+			gap: 1.5rem;
+			min-height: 0;
+			padding-block: 5rem 2rem;
+		}
+		.about p {
+			margin-top: 1.1rem;
+			font-size: 1.0625rem;
+			line-height: 1.45;
+		}
+		.actions {
+			margin-top: 1rem;
+		}
+		.picker span {
+			display: none;
+		}
+		.picker button {
+			min-height: 3rem;
+			padding-inline: 0.4rem;
+			text-align: center;
+		}
+		.auto {
+			width: 2.75rem;
+			min-height: 3rem;
+		}
+		b {
+			font-size: clamp(0.6875rem, 3.5vw, 0.8125rem);
+			letter-spacing: -0.02em;
+		}
+		.picker {
+			grid-template-columns: auto auto auto;
+		}
+		.picker button {
+			padding-inline: 0.3rem;
+			text-align: center;
+		}
+		.actions {
+			gap: 0.5rem 1.1rem;
+		}
+		.actions :global(.solid) {
+			padding-inline: 1.15rem;
+		}
+	}
+	@media (min-width: 1024px) and (max-width: 1279px) {
+		.picker button {
+			padding-inline: 0.6rem;
+		}
+		b {
+			font-size: 0.9375rem;
+		}
+	}
+	@media (min-width: 1024px) {
+		.hero {
+			grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+			gap: clamp(2.5rem, 4vw, 4.5rem);
+		}
+	}
+	/* a phone on its side: both halves in one screen */
+	@media (orientation: landscape) and (max-height: 500px) and (min-width: 600px) {
+		.hero {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			gap: 2rem;
+			min-height: 100svh;
+			padding-block: 5.5rem 1rem;
+		}
+		h1 {
+			font-size: calc(clamp(1.75rem, 4vw, 2.5rem) * var(--title-size));
+		}
+		.about p {
+			margin-top: 0.6rem;
+			font-size: 1rem;
+			line-height: 1.4;
+		}
+		.actions {
+			margin-top: 0.75rem;
+		}
+		.products .frame {
+			max-height: calc(100svh - 11rem);
+		}
+		.picker button {
+			min-height: 3rem;
+			padding-inline: 0.4rem;
+			font-size: 0.8125rem;
+			text-align: center;
+		}
+		.picker span {
+			display: none;
+		}
+	}
+</style>

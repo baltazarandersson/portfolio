@@ -1,7 +1,6 @@
 ---
-import BgBall from '@components/BgBall.svelte'
+import Field from '@components/Field/index.astro'
 import Header from '@components/Header/index.astro'
-import StarryBackground from '@components/StarryBackground.svelte'
 import { ClientRouter } from 'astro:transitions'
 import { getLang, useTranslations, getLocaleAlternates } from '@i18n/utils'
 import type { Lang } from '@i18n/ui'
@@ -14,9 +13,9 @@ interface Props {
 	/** Per-locale URLs for the language switcher. Defaults to the path-derived pair;
 	    blog posts pass explicit alternates computed from their translationKey. */
 	alternates?: Record<Lang, string>
+	/** Out of the search engines: pages that are not content. */
+	hidden?: boolean
 }
-
-const DEFAULT_IMAGE = '/images/og/default.webp'
 
 const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
@@ -24,9 +23,10 @@ const t = useTranslations(lang)
 const {
 	title,
 	description = t('meta.description'),
-	image = DEFAULT_IMAGE,
+	image = `/images/og/home-${lang}.jpg`,
 	type = 'website',
-	alternates = getLocaleAlternates(Astro.url.pathname)
+	alternates = getLocaleAlternates(Astro.url.pathname),
+	hidden = false
 } = Astro.props
 
 // Absolute URLs are required by social crawlers (LinkedIn, X) for og:image and og:url.
@@ -44,8 +44,14 @@ const hreflangs: { hreflang: string; href: string }[] = [
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="description" content={description} />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/x-icon" href="favicon.ico" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+		{
+			['oxanium', 'chakra-petch-400'].map((font) => (
+				<link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossorigin />
+			))
+		}
+		{hidden && <meta name="robots" content="noindex" />}
 		<link rel="canonical" href={canonicalUrl} />
 		{hreflangs.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
 		<meta name="generator" content={Astro.generator} />
@@ -79,25 +85,42 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		</script>
 		<ClientRouter />
 	</head>
-	<body class="scroll-smooth bg-surface font-helvetica text-foreground">
-		<StarryBackground client:only transition:persist />
+	<body class="scroll-smooth bg-surface font-sans text-foreground">
+		<Field />
 		<Header alternates={alternates} />
 		<slot />
-		<BgBall client:only transition:persist />
 	</body>
 </html>
 <style is:global>
+	/* titles */
 	@font-face {
-		font-family: 'Heming Variable';
-		src: url('/fonts/heming_variable.ttf') format('woff');
-		font-weight: normal;
+		font-family: 'Oxanium';
+		src: url('/fonts/oxanium.woff2') format('woff2');
+		font-weight: 200 800;
 		font-style: normal;
 		font-display: swap;
 	}
 
+	/* everything else */
 	@font-face {
-		font-family: 'Helvetica Light';
-		src: url('/fonts/helvetica_light.woff') format('woff');
+		font-family: 'Chakra Petch';
+		src: url('/fonts/chakra-petch-400.woff2') format('woff2');
+		font-weight: 400;
+		font-style: normal;
+		font-display: swap;
+	}
+	@font-face {
+		font-family: 'Chakra Petch';
+		src: url('/fonts/chakra-petch-700.woff2') format('woff2');
+		font-weight: 700;
+		font-style: normal;
+		font-display: swap;
+	}
+
+	/* only the characters the drawings are made of */
+	@font-face {
+		font-family: 'Heming Variable';
+		src: url('/fonts/heming.woff') format('woff');
 		font-weight: normal;
 		font-style: normal;
 		font-display: swap;
@@ -105,9 +128,9 @@ const hreflangs: { hreflang: string; href: string }[] = [
 
 	:root {
 		/* Warm "sunset" accents — Gruvbox orange.
-		   primary = faded #af3a03 (AA-legible as text on the sand bg),
+		   primary = faded #922e02 (AA-legible as text on the sand bg, gradient included),
 		   accent/focus = bright neutral #d65d0e for fills, rings & hovers. */
-		--color-primary: 175 58 3;
+		--color-primary: 146 46 2;
 		--color-accent: 214 93 14;
 		--color-focus: 214 93 14;
 		/* Gruvbox light neutrals — deeper, warmer sand (bg0/bg1/bg2/bg3) */
@@ -117,7 +140,12 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		--color-border: 189 174 147;
 		/* Warm dark-brown text (fg1) + muted (fg4) */
 		--color-text: 60 56 54;
-		--color-text-muted: 124 111 100;
+		--color-text-muted: 96 84 74;
+		/* secondary text that stays readable on the sand */
+		--color-text-soft: 78 68 60;
+		/* the accent of what is on screen; the background sets data-mood */
+		--mood: 190 72 8;
+		--mood-ink: 136 42 2;
 		--primary-color: rgb(var(--color-primary));
 	}
 
@@ -131,7 +159,113 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		--color-border: 63 63 70;
 		--color-text: 238 242 255;
 		--color-text-muted: 161 161 170;
+		--color-text-soft: 200 200 210;
+		--mood: 245 140 50;
+		--mood-ink: 255 204 146;
 		--primary-color: rgb(var(--color-primary));
+	}
+
+	[data-tone='medano'] {
+		--mood: 190 72 8;
+		--mood-ink: 136 42 2;
+	}
+	:root.dark [data-tone='medano'] {
+		--mood: 245 140 50;
+		--mood-ink: 255 204 146;
+	}
+	[data-tone='sea'] {
+		--mood: 14 88 116;
+		--mood-ink: 14 88 116;
+	}
+	:root.dark [data-tone='sea'] {
+		--mood: 118 196 226;
+		--mood-ink: 118 196 226;
+	}
+	:root[data-mood='medianera'],
+	[data-tone='medianera'] {
+		--mood: 84 104 20;
+		--mood-ink: 84 104 20;
+	}
+	:root.dark[data-mood='medianera'],
+	:root.dark [data-tone='medianera'] {
+		--mood: 172 206 88;
+		--mood-ink: 172 206 88;
+	}
+	:root[data-mood='bitacora'],
+	[data-tone='bitacora'] {
+		--mood: 108 66 176;
+		--mood-ink: 108 66 176;
+	}
+	:root.dark[data-mood='bitacora'],
+	:root.dark [data-tone='bitacora'] {
+		--mood: 186 156 255;
+		--mood-ink: 186 156 255;
+	}
+
+	/* A product's picture. Its canvas only shows while the picture forms or changes. */
+	.frame {
+		position: relative;
+		display: block;
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		border-radius: 10px;
+		box-shadow: 0 0 0 1px rgb(var(--color-text) / 0.14);
+	}
+	.frame > :is(img, video, canvas) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.frame > canvas[hidden] {
+		display: none;
+	}
+	.frame > video {
+		opacity: 0;
+	}
+	.frame[data-rolling] > video {
+		opacity: 1;
+	}
+	.frame[data-waiting] img {
+		opacity: 0;
+	}
+	.frame[data-waiting='soon'] img {
+		/* without WebGL or scripts the picture still shows up */
+		animation: frame-in 0s 2.5s forwards;
+	}
+	@keyframes frame-in {
+		to {
+			opacity: 1;
+		}
+	}
+
+	/* The quiet texture behind a section (Field/ambient.ts): it keeps away from the words. */
+	canvas[data-ambient] {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+	}
+
+	/* where you are: the accent of what is on screen */
+	header .lit {
+		color: rgb(var(--mood-ink));
+	}
+
+	/* a section starts right under the fixed header */
+	.landing-section {
+		scroll-margin-top: 5rem;
+	}
+	@media (max-width: 767px) {
+		.landing-section {
+			scroll-margin-top: 4rem;
+		}
+	}
+	#presentation {
+		scroll-margin-top: 0;
 	}
 
 	:root[class='dark'] {
@@ -157,7 +291,43 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		outline-offset: 3px;
 	}
 
+	::selection {
+		background: rgb(var(--color-primary) / 0.35);
+	}
+
 	.p-layout {
-		@apply px-8 sm:px-12 md:px-20 lg:px-40 xl:px-40;
+		@apply px-6 sm:px-12 md:px-20 lg:px-40 xl:px-40;
+	}
+
+	/* the letter of the titles, with its size against the rest */
+	:root {
+		--title: 'Oxanium', ui-sans-serif, sans-serif;
+		--title-size: 1.08;
+		--title-weight: 700;
+	}
+	.home-title {
+		font-family: var(--title);
+		font-size: calc(clamp(2rem, 4vw, 3.25rem) * var(--title-size));
+		font-weight: var(--title-weight);
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+
+	/* names and controls speak as the titles do; the other font is for what is read */
+	.p-home :is(h3, b, a, button) {
+		font-family: var(--title);
+	}
+	/* on a phone every title takes one line */
+	@media (max-width: 639px) {
+		.home-title {
+			font-size: min(8.2vw, 2.1rem);
+			white-space: nowrap;
+		}
+	}
+	/* the home uses the whole width; the blog keeps its reading margins */
+	.p-home {
+		/* on wide screens the content stops growing at 96rem and stays centered */
+		padding-inline: max(clamp(1.5rem, 6vw, 8rem), calc((100% - 96rem) / 2));
 	}
 </style>

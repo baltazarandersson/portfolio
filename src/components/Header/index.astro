@@ -30,12 +30,15 @@ const navLabels: Record<string, string> = {
 }
 const drawerItems = otherSections.map((section) => ({ section, label: navLabels[section] }))
 
+const themes = { toLight: t('theme.light'), toDark: t('theme.dark') }
+
 const localePrefix = lang === 'es' ? '/es' : ''
 const homeHref = `${localePrefix}/`
 const blogHref = `${localePrefix}/blog/`
 
 const height = `${HEADER_HEIGHT}px`
 const path = Astro.url.pathname
+const isHome = path === homeHref
 const isBlogArticle =
 	(path.startsWith('/blog/') && path !== '/blog/') ||
 	(path.startsWith('/es/blog/') && path !== '/es/blog/')
@@ -44,15 +47,38 @@ const isBlogArticle =
 <script>
 	import { getNavSectionById } from '@utils/getNavSection'
 	import { closeDrawer } from 'src/store/drawer'
+	import { clockThere } from '@utils/clock'
 
 	const homeNavEl = getNavSectionById('presentation')
 
 	homeNavEl?.addEventListener('click', closeDrawer)
+
+	// while the first section says the name, the header says where I am
+	let seen: IntersectionObserver | undefined
+	const tell = () => {
+		const clock = document.querySelector('[data-clock-there]')
+		if (clock) clock.textContent = clockThere('en-GB')
+	}
+	document.addEventListener('astro:page-load', () => {
+		// the menu does not stay open over the page it led to
+		closeDrawer()
+		seen?.disconnect()
+		tell()
+		const header = document.querySelector('header')
+		const title = document.querySelector('#presentation h1')
+		if (!header || !title) return
+		seen = new IntersectionObserver(
+			([entry]) => header.toggleAttribute('data-named', !entry.isIntersecting),
+			{ rootMargin: '-80px 0px 0px' }
+		)
+		seen.observe(title)
+	})
+	window.setInterval(tell, 15_000)
 </script>
 <header
-	class="fixed z-50 flex w-full items-center justify-between border-b-2 border-border bg-surface-muted bg-opacity-80 font-heming backdrop-blur-md dark:border-zinc-800 dark:bg-zinc-900/80 dark:bg-opacity-40"
+	class="fixed z-50 flex w-full items-center justify-between bg-surface/75 backdrop-blur-xl dark:bg-surface/50"
 >
-	<div class="p-layout relative flex h-full w-full items-center justify-between">
+	<div class="p-home relative flex h-full w-full items-center justify-between">
 		{
 			isBlogArticle ? (
 				<BlogTitleSwap
@@ -62,26 +88,43 @@ const isBlogArticle =
 					backLabel={t('post.backToBlog')}
 				/>
 			) : (
-				<NavSection section={presentationSection} label={HEADER_TITLE} lang={lang} client:idle />
+				<div class="name">
+					{isHome && (
+						<span class="place">
+							<b>Montevideo</b>
+							<span>
+								<time data-clock-there /> · UTC−3
+							</span>
+						</span>
+					)}
+					<span class="full">
+						<NavSection
+							section={presentationSection}
+							label={HEADER_TITLE}
+							lang={lang}
+							client:idle
+						/>
+					</span>
+				</div>
 			)
 		}
 
 		<nav class="hidden items-center gap-4 md:flex lg:gap-8">
-			<Text as="span" variant="p3">{`<`}</Text>
+			<Text as="span" variant="p3" class="hidden lg:inline">{`<`}</Text>
 			{
 				otherSections.map((section) => (
 					<NavSection client:idle {section} label={navLabels[section]} lang={lang} />
 				))
 			}
 			<LocaleSwitcher alternates={alternates} />
-			<ThemeSwitch client:idle />
-			<Text as="span" variant="p3">{`/ >`}</Text>
+			<ThemeSwitch client:idle {...themes} />
+			<Text as="span" variant="p3" class="hidden lg:inline">{`/ >`}</Text>
 		</nav>
 		<NavBar client:only />
-		<div class="flex h-10 items-center gap-4 md:hidden">
-			<LocaleSwitcher alternates={alternates} />
-			<ThemeSwitch client:idle />
-			<Hamburguer client:idle />
+		<div class="tap flex items-center md:hidden">
+			<LocaleSwitcher alternates={alternates} other />
+			<ThemeSwitch client:idle {...themes} />
+			<Hamburguer client:idle open={t('menu.open')} close={t('menu.close')} />
 		</div>
 	</div>
 </header>
@@ -89,5 +132,59 @@ const isBlogArticle =
 <style define:vars={{ height }}>
 	header {
 		height: var(--height);
+	}
+	@media (max-width: 767px) {
+		header {
+			height: 4rem;
+		}
+	}
+	/* every control is as big as a fingertip */
+	.tap {
+		margin-right: -0.6rem;
+	}
+	.tap :global(:is(button, a)) {
+		display: grid;
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		place-items: center;
+	}
+	.name {
+		display: grid;
+		align-items: center;
+	}
+	.place {
+		display: grid;
+		gap: 0.1rem;
+		line-height: 1.2;
+	}
+	.place b {
+		font-weight: 600;
+	}
+	.place span {
+		color: rgb(var(--color-text-soft));
+		font-size: 0.8125rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.place,
+	.full {
+		grid-area: 1 / 1;
+		transition: opacity 0.25s;
+		white-space: nowrap;
+	}
+	header[data-named] .place {
+		opacity: 0;
+	}
+	/* the keyboard still reaches the name, and then it shows */
+	header:not([data-named]) .place + .full:not(:focus-within) {
+		opacity: 0;
+		pointer-events: none;
+	}
+	header:not([data-named]) .place:has(+ .full:focus-within) {
+		opacity: 0;
+	}
+	/* the blur is redone with every frame behind it: too much for a modest device */
+	:global([data-modest]) header {
+		background: rgb(var(--color-surface) / 0.94);
+		backdrop-filter: none;
 	}
 </style>

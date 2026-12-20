@@ -1,0 +1,10 @@
+---
+// The same thing said in two lengths: the short one for phones.
+interface Props {
+	long: string
+	short: string
+}
+const { long, short } = Astro.props
+---
+
+<span class="max-sm:hidden">{long}</span><span class="sm:hidden">{short}</span>

@@ -1,0 +1,45 @@
+---
+import ActionLink from '@components/ActionLink.astro'
+import { getLang, useTranslations } from '@i18n/utils'
+import { getRelativeLocaleUrl } from 'astro:i18n'
+
+const lang = getLang(Astro.currentLocale)
+const t = useTranslations(lang)
+---
+
+<main class="p-home">
+	<h1 class="home-title">{t('missing.title')}</h1>
+	<p>{t('missing.text')}</p>
+	<nav>
+		<ActionLink href={getRelativeLocaleUrl(lang, '/')}>{t('missing.home')}</ActionLink>
+		<ActionLink href={getRelativeLocaleUrl(lang, '/blog/')}>{t('missing.blog')}</ActionLink>
+	</nav>
+</main>
+
+<style>
+	main {
+		display: grid;
+		align-content: center;
+		min-height: 100svh;
+		gap: 1.25rem;
+	}
+	p {
+		max-width: 40ch;
+		color: rgb(var(--color-text-soft));
+		font-size: 1.125rem;
+		line-height: 1.5;
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.75rem;
+	}
+	nav :global(a) {
+		padding-block: 0.65rem;
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--mood));
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.3em;
+	}
+</style>

@@ -42,10 +42,14 @@ const hasActionsSlot = Astro.slots.has('actions')
 	<div class="border-b border-border pb-8 dark:border-zinc-800 sm:pb-10 lg:pb-12">
 		{
 			(backHref || hasBackSlot || hasActionsSlot) && (
-				<div class="mb-6 flex items-center justify-between gap-4 font-heming text-sm font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400 sm:mb-8">
+				<div class="mb-6 flex items-center justify-between gap-4 text-sm font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400 sm:mb-8">
 					<div>
 						{backHref && (
-							<ActionLink href={backHref} data-article-back class="transition hover:text-primary">
+							<ActionLink
+								href={backHref}
+								data-article-back
+								class="-my-3 inline-flex min-h-11 items-center transition hover:text-primary"
+							>
 								{backLabel}
 							</ActionLink>
 						)}
@@ -60,7 +64,7 @@ const hasActionsSlot = Astro.slots.has('actions')
 				<Text
 					as="p"
 					variant="caption"
-					class="font-heming font-extrabold uppercase tracking-[0.2em] text-primary"
+					class="font-extrabold uppercase tracking-[0.2em] text-primary"
 				>
 					{eyebrow}
 				</Text>

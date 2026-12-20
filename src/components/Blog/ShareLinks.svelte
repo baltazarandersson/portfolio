@@ -49,13 +49,13 @@
 	}
 </script>
 
-<div class="flex items-center gap-3 [&_svg]:h-[18px] [&_svg]:w-[18px]">
+<div class="-my-3 flex items-center [&_svg]:h-[18px] [&_svg]:w-[18px]">
 	<a
 		href={linkedInUrl}
 		target="_blank"
 		rel="noopener noreferrer"
 		aria-label={t.linkedin}
-		class="inline-flex transition hover:text-primary"
+		class="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-primary"
 	>
 		<LinkedInIcon />
 	</a>
@@ -63,7 +63,7 @@
 		type="button"
 		on:click={handleShare}
 		aria-label={canNativeShare ? t.share : copied ? t.copied : t.copy}
-		class="inline-flex items-center gap-1.5 transition hover:text-primary"
+		class="-mr-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 transition hover:text-primary"
 	>
 		{#if copied}
 			<svg

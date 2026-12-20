@@ -5,6 +5,7 @@ publishedAt: 2026-06-02
 readingTime: 8 min de lectura
 language: es
 translationKey: handoff-state
+draft: true
 tags:
   - Post de muestra
   - Prueba del blog
@@ -78,40 +79,40 @@ const nextActionByStatus: Record<HandoffStatus, string> = {
 
 <figure class="not-prose my-8 overflow-hidden rounded-[1.75rem] border border-border bg-surface-muted/65 shadow-sm backdrop-blur-md dark:border-indigo-50/10 dark:bg-zinc-950/40 sm:my-10">
 	<div class="border-b border-border/80 bg-gradient-to-br from-primary/10 via-surface-elevated/70 to-surface-muted/90 px-5 py-6 dark:border-indigo-50/10 dark:from-primary/15 dark:via-zinc-950/30 dark:to-zinc-950/60 sm:px-6 sm:py-7 lg:px-7">
-		<p class="font-heming text-[0.72rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Muestra visual del artículo</p>
+		<p class="text-[0.72rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Muestra visual del artículo</p>
 		<div class="mt-3 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
 			<div class="max-w-2xl">
-				<p class="font-heming text-2xl leading-tight text-foreground dark:text-indigo-50">Estado visible, acción clara, auditoría en segundo plano</p>
+				<p class="text-2xl leading-tight text-foreground dark:text-indigo-50">Estado visible, acción clara, auditoría en segundo plano</p>
 				<p class="mt-2 text-sm leading-6 text-muted dark:text-indigo-100/70">Una muestra local con el mismo ritmo, superficies y espaciado que usa el diseño nuevo en modo claro.</p>
 			</div>
-			<p class="inline-flex w-fit items-center rounded-full border border-border bg-surface-elevated/80 px-3.5 py-1.5 font-heming text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary dark:border-zinc-800 dark:bg-zinc-950/35">Mock de handoff</p>
+			<p class="inline-flex w-fit items-center rounded-full border border-border bg-surface-elevated/80 px-3.5 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-primary dark:border-zinc-800 dark:bg-zinc-950/35">Mock de handoff</p>
 		</div>
 	</div>
 	<div class="grid gap-4 p-5 sm:p-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,0.95fr)] lg:p-7">
 		<div class="rounded-2xl border border-border bg-surface-elevated/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/35 sm:p-6">
-			<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Estado</p>
-			<p class="mt-3 font-heming text-xl leading-tight text-foreground dark:text-indigo-50">Listo para enviar</p>
+			<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Estado</p>
+			<p class="mt-3 text-xl leading-tight text-foreground dark:text-indigo-50">Listo para enviar</p>
 			<p class="mt-3 text-sm leading-6 text-muted dark:text-zinc-400">La interfaz muestra el resultado del flujo sin explicar el historial completo.</p>
 			<div class="mt-5 border-t border-border/80 pt-4 dark:border-zinc-800">
-				<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Siguiente paso</p>
+				<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Siguiente paso</p>
 				<p class="mt-1 text-sm font-medium text-foreground dark:text-zinc-200">Enviar confirmación</p>
 			</div>
 		</div>
 		<div class="rounded-2xl border border-border bg-surface-elevated/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/35 sm:p-6">
-			<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Espera</p>
-			<p class="mt-3 font-heming text-xl leading-tight text-foreground dark:text-indigo-50">Esperando aprobación</p>
+			<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Espera</p>
+			<p class="mt-3 text-xl leading-tight text-foreground dark:text-indigo-50">Esperando aprobación</p>
 			<p class="mt-3 text-sm leading-6 text-muted dark:text-zinc-400">El estado sigue siendo fácil de escanear incluso cuando no hay nada para ejecutar todavía.</p>
 			<div class="mt-5 border-t border-border/80 pt-4 dark:border-zinc-800">
-				<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Seguimiento</p>
+				<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Seguimiento</p>
 				<p class="mt-1 text-sm font-medium text-foreground dark:text-zinc-200">Volver en 2 horas</p>
 			</div>
 		</div>
 		<div class="rounded-2xl border border-border bg-surface-elevated/80 p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-950/35 sm:p-6">
-			<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Auditoría</p>
-			<p class="mt-3 font-heming text-xl leading-tight text-foreground dark:text-indigo-50">Registro atenuado</p>
+			<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-primary">Auditoría</p>
+			<p class="mt-3 text-xl leading-tight text-foreground dark:text-indigo-50">Registro atenuado</p>
 			<p class="mt-3 text-sm leading-6 text-muted dark:text-zinc-400">El detalle existe, pero no compite con la decisión operativa del momento.</p>
 			<div class="mt-5 border-t border-border/80 pt-4 dark:border-zinc-800">
-				<p class="font-heming text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Última intervención</p>
+				<p class="text-[0.68rem] font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">Última intervención</p>
 				<p class="mt-1 text-sm font-medium text-foreground dark:text-zinc-200">Revisado por operaciones</p>
 			</div>
 		</div>

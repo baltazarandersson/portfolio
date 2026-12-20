@@ -49,7 +49,7 @@ const textVariant = featured ? 'lead' : compact ? 'small' : 'body'
 	variant="plain"
 	class:list={[
 		'group relative isolate rounded-2xl border border-border bg-surface-muted/55 backdrop-blur-md transition duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-surface-muted/80 motion-reduce:transition-none dark:border-zinc-800 dark:bg-zinc-800/50 dark:hover:border-primary/50 dark:hover:bg-zinc-800/80',
-		compact ? 'p-5 sm:p-6' : 'p-6 sm:p-7',
+		compact ? 'p-5 sm:p-6' : 'p-5 sm:p-7',
 		featured ? 'lg:p-10' : '',
 		className
 	]}
@@ -61,7 +61,7 @@ const textVariant = featured ? 'lead' : compact ? 'small' : 'body'
 					<Text
 						as="p"
 						variant="caption"
-						class="font-heming font-extrabold uppercase tracking-[0.2em] text-primary"
+						class="font-extrabold uppercase tracking-[0.2em] text-primary"
 					>
 						{eyebrow}
 					</Text>
@@ -70,7 +70,11 @@ const textVariant = featured ? 'lead' : compact ? 'small' : 'body'
 			<PostMeta publishedAt={publishedAt} updatedAt={updatedAt} readingTime={readingTime} />
 		</div>
 		<div class="space-y-3 sm:space-y-4">
-			<Heading as="h2" variant={titleVariant} class="text-start leading-tight tracking-wider">
+			<Heading
+				as="h2"
+				variant={titleVariant}
+				class="text-start leading-tight !tracking-normal max-sm:!text-[1.375rem]"
+			>
 				<ActionLink
 					href={href}
 					class="underline decoration-transparent underline-offset-4 transition after:absolute after:inset-0 after:z-0 after:content-[''] group-hover:text-primary group-hover:decoration-primary/60"
@@ -84,15 +88,13 @@ const textVariant = featured ? 'lead' : compact ? 'small' : 'body'
 		</div>
 		<div class="mt-auto flex flex-col gap-5 pt-1 sm:gap-6 sm:pt-2">
 			<TagList tags={tags} class="relative z-10" />
-			<ActionLink
-				href={href}
-				aria-label={`${t('post.readArticle')}: ${title}`}
-				tabindex="-1"
+			{/* the title's link covers the card: this only says so */}
+			<span
 				aria-hidden="true"
-				class="relative z-10 w-fit font-heming text-sm font-bold uppercase tracking-[0.18em] text-primary underline decoration-primary/40 underline-offset-4 transition group-hover:decoration-primary"
+				class="w-fit text-sm font-bold uppercase tracking-[0.18em] text-primary underline decoration-primary/40 underline-offset-4 transition group-hover:decoration-primary"
 			>
 				{t('post.readArticle')}
-			</ActionLink>
+			</span>
 		</div>
 	</div>
 </Card>

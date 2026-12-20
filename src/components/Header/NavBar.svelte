@@ -1,46 +1,30 @@
 <script lang="ts">
-	import { getActiveNavSection } from '@utils/getNavSection'
-	import { throttle } from '@utils/throttle'
-	import { onDestroy } from 'svelte'
-	import { drawerStore } from 'src/store/drawer'
+	import { getNavSectionById } from '@utils/getNavSection'
+	import { activeSection } from 'src/store/section'
+	import { onMount } from 'svelte'
+	import type { SectionType } from 'types/index'
 
-	let barWidth = 0
-	let barLeft = 0
-	let activeNavEl: Element | null = null
+	let width = 0
+	let left = 0
 
-	function updateActiveNavEl() {
-		activeNavEl = getActiveNavSection()
+	// the line lies under the link of the section on screen; the name has none
+	const place = (section: SectionType) => {
+		const box =
+			section === 'presentation' ? undefined : getNavSectionById(section)?.getBoundingClientRect()
+		left = Math.floor(box?.left ?? 0)
+		width = Math.floor(box?.width ?? 0)
 	}
+	$: place($activeSection)
 
-	function updateNavBar(): void {
-		if (activeNavEl) {
-			const { width, left } = activeNavEl.getBoundingClientRect()
-
-			barLeft = Math.floor(left)
-			barWidth = Math.floor(width)
-		} else {
-			barLeft = 0
-			barWidth = 0
-		}
-	}
-
-	const handleUpdateNav = throttle(() => {
-		updateActiveNavEl()
-		updateNavBar()
-	}, 300)
-
-	handleUpdateNav()
-
-	const unsubscribeDrawer = drawerStore.subscribe(handleUpdateNav)
-
-	onDestroy(unsubscribeDrawer)
+	// the links change size when their font arrives
+	onMount(() => void document.fonts.ready.then(() => place($activeSection)))
 </script>
 
-<svelte:window on:scroll={handleUpdateNav} on:resize={handleUpdateNav} />
+<svelte:window on:resize={() => place($activeSection)} />
 
 <div
-	style="--width:{barWidth}px; --left:{barLeft}px;"
-	class="absolute bottom-0 hidden h-1 w-40 rounded-t-sm bg-orange-500 duration-150 dark:bg-orange-400 md:block"
+	style="--width:{width}px; --left:{left}px;"
+	class="absolute bottom-0 hidden h-[3px] w-40 rounded-sm bg-[rgb(var(--mood))] duration-150 md:block"
 />
 
 <style>

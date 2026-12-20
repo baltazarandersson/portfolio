@@ -16,19 +16,67 @@ export const ui = {
 
 		'presentation.greeting': 'Hi!',
 		'presentation.intro': 'My name is',
-		'presentation.lead':
-			'Fullstack engineer from Uruguay. I started in frontend, grew into backend work in production, and build my own products with AI coding agents, keeping the specs, review and validation in my hands.',
+		'presentation.detail':
+			'Fullstack engineer from Uruguay. I started in the frontend, took on backend work in production, and now I also build my own products. I work side by side with coding agents and look after every detail until it is in people’s hands.',
+		// the short ones are for phones
+		'presentation.intro.short': 'I’m',
+		'presentation.detail.short':
+			'Fullstack engineer from Uruguay. I take products from idea to launch and look after every detail.',
+		'presentation.write': 'Write to me',
+		'presentation.work': 'What I built',
+		'presentation.pick': 'Choose a product',
+		'presentation.pause': 'Pause the slideshow',
+		'presentation.play': 'Play the slideshow',
 
-		'experience.title': 'Professional experience',
+		'experience.title': 'How I got here',
+		'experience.short':
+			'I joined VAIRIX as a React developer, and every project added a part of the work.',
+		'experience.pause': 'Pause the stages',
+		'experience.play': 'Play the stages',
+		'experience.studio': 'Our own studio',
 		'job.present': 'Present',
-		'job.stack': 'STACK',
 
-		'contact.title': 'Get in touch',
+		'projects.title': 'Things I have built',
+		'projects.visit': 'Open it',
+		'projects.code': 'See the code',
+
+		'scope.title': 'What I do',
+		'scope.product.title': 'The product',
+		'scope.product.short': 'From a loose idea to a clear plan.',
+		'scope.product.text':
+			'Turning a loose idea into something defined: who it is for and what goes in first.',
+		'scope.interface.title': 'The interface',
+		'scope.interface.short': 'From landing page to 3D editor.',
+		'scope.interface.text':
+			'From a landing page to a 3D editor, and the components that hold them up.',
+		'scope.backend.title': 'The backend',
+		'scope.backend.short': 'APIs, access and live databases.',
+		'scope.backend.text': 'APIs, business rules, access control and databases already in use.',
+		'scope.release.title': 'The release',
+		'scope.release.short': 'Tests, environments and fixing failures.',
+		'scope.release.text': 'Tests, CI and environments, and finding the cause of a failure.',
+		'scope.how.short': 'I work with coding agents and answer for the result.',
+		'scope.how':
+			'I work with coding agents: I define what has to be done, review what they write and answer for the result.',
+
+		'missing.title': 'This page is not here',
+		'missing.text':
+			'The address may have changed, or it is missing a letter. Everything else is still in place.',
+		'missing.home': 'Go to the home page',
+		'missing.blog': 'Read the blog',
+
+		'contact.title': 'Tell me what you are building',
+		'contact.title.short': 'Tell me your idea',
 		'contact.downloadCv': 'Download my CV',
-		'contact.readMoreTitle': 'Want to read more?',
-		'contact.readMoreText':
-			'Visit the blog for technical articles, tutorials, and development thoughts.',
-		'contact.goToBlog': 'Go to blog',
+		'contact.copy': 'Copy',
+		'contact.copied': 'Copied',
+		'menu.open': 'Open the menu',
+		'menu.close': 'Close the menu',
+		'theme.light': 'Switch to the light theme',
+		'theme.dark': 'Switch to the dark theme',
+		'nav.language': 'Language',
+		'contact.time': 'in Montevideo',
+		'contact.coast': 'Walk this coast in 3D',
 
 		'blog.eyebrow': 'Blog',
 		'blog.heading': 'Writing',
@@ -44,12 +92,7 @@ export const ui = {
 		'post.minRead': 'min read',
 		'post.readArticle': 'Read article',
 		'post.tocTitle': 'On this page',
-		'post.tocAria': 'Table of contents',
-
-		'duration.year': 'year',
-		'duration.years': 'years',
-		'duration.month': 'month',
-		'duration.months': 'months'
+		'post.tocAria': 'Table of contents'
 	},
 	es: {
 		'meta.description':
@@ -61,20 +104,67 @@ export const ui = {
 		'nav.blog': 'Blog',
 
 		'presentation.greeting': '¡Hola!',
-		'presentation.intro': 'Mi nombre es',
-		'presentation.lead':
-			'Fullstack engineer de Uruguay. Empecé en frontend, crecí hacia el backend en producción y construyo productos propios con agentes de IA, con las especificaciones, la revisión y la validación en mis manos.',
+		'presentation.intro': 'Me llamo',
+		'presentation.detail':
+			'Fullstack engineer de Uruguay. Empecé en el frontend, sumé el backend en producción y hoy también construyo mis propios productos. Trabajo codo a codo con agentes de código y cuido cada detalle hasta que está en uso.',
+		'presentation.intro.short': 'Me llamo',
+		'presentation.detail.short':
+			'Fullstack engineer de Uruguay. Llevo productos de la idea al uso y cuido cada detalle en el camino.',
+		'presentation.write': 'Escríbeme',
+		'presentation.work': 'Lo que construí',
+		'presentation.pick': 'Elige un producto',
+		'presentation.pause': 'Pausar el pase',
+		'presentation.play': 'Reanudar el pase',
 
-		'experience.title': 'Experiencia profesional',
+		'experience.title': 'Cómo llegué hasta acá',
+		'experience.short':
+			'Entré a VAIRIX como desarrollador React, y cada proyecto sumó una parte del trabajo.',
+		'experience.pause': 'Pausar las etapas',
+		'experience.play': 'Reanudar las etapas',
+		'experience.studio': 'Estudio propio',
 		'job.present': 'Actualidad',
-		'job.stack': 'STACK',
 
-		'contact.title': 'Hablemos',
+		'projects.title': 'Lo que construí',
+		'projects.visit': 'Abrir',
+		'projects.code': 'Ver el código',
+
+		'scope.title': 'Qué hago',
+		'scope.product.title': 'El producto',
+		'scope.product.short': 'De idea suelta a plan claro.',
+		'scope.product.text':
+			'Convertir una idea suelta en algo definido: para quién es y qué entra primero.',
+		'scope.interface.title': 'La interfaz',
+		'scope.interface.short': 'De una landing a un editor en 3D.',
+		'scope.interface.text':
+			'De una landing a un editor en 3D, y los componentes que los sostienen.',
+		'scope.backend.title': 'El backend',
+		'scope.backend.short': 'APIs, accesos y datos en uso.',
+		'scope.backend.text': 'APIs, reglas de negocio, control de acceso y bases de datos ya en uso.',
+		'scope.release.title': 'La publicación',
+		'scope.release.short': 'Tests, ambientes y arreglar lo que falla.',
+		'scope.release.text': 'Tests, CI y ambientes, y encontrar la causa cuando algo falla.',
+		'scope.how.short': 'Trabajo con agentes de código y respondo por el resultado.',
+		'scope.how':
+			'Trabajo con agentes de código: defino qué hay que hacer, reviso lo que escriben y respondo por el resultado.',
+
+		'missing.title': 'Esta página no está',
+		'missing.text':
+			'Puede que la dirección haya cambiado o que le falte una letra. Lo demás sigue en su lugar.',
+		'missing.home': 'Ir al inicio',
+		'missing.blog': 'Leer el blog',
+
+		'contact.title': 'Cuéntame qué estás construyendo',
+		'contact.title.short': 'Cuéntame tu idea',
 		'contact.downloadCv': 'Descargar mi CV',
-		'contact.readMoreTitle': '¿Quieres leer más?',
-		'contact.readMoreText':
-			'Pasa por el blog: artículos técnicos, tutoriales y notas sobre desarrollo.',
-		'contact.goToBlog': 'Ir al blog',
+		'contact.copy': 'Copiar',
+		'contact.copied': 'Copiado',
+		'menu.open': 'Abrir el menú',
+		'menu.close': 'Cerrar el menú',
+		'theme.light': 'Cambiar al tema claro',
+		'theme.dark': 'Cambiar al tema oscuro',
+		'nav.language': 'Idioma',
+		'contact.time': 'en Montevideo',
+		'contact.coast': 'Recorre esta costa en 3D',
 
 		'blog.eyebrow': 'Blog',
 		'blog.heading': 'Escritos',
@@ -90,12 +180,7 @@ export const ui = {
 		'post.minRead': 'min de lectura',
 		'post.readArticle': 'Leer artículo',
 		'post.tocTitle': 'En esta página',
-		'post.tocAria': 'Tabla de contenidos',
-
-		'duration.year': 'año',
-		'duration.years': 'años',
-		'duration.month': 'mes',
-		'duration.months': 'meses'
+		'post.tocAria': 'Tabla de contenidos'
 	}
 } as const
 

@@ -1,25 +1,518 @@
 ---
-import Heading from '@components/Heading.astro'
-import JobList from '@components/JobList/index.astro'
-import Section from '@components/Section.astro'
-import type { SectionType } from 'types/index'
-import { getJobs } from '@services/jobs'
+import Fit from '@components/Fit.astro'
 import { getLang, useTranslations } from '@i18n/utils'
-
-interface Props {
-	id?: SectionType
-}
-
-const { id = '' } = Astro.props
+import path, { PARTS } from 'src/mocks/path'
+import { getJobs } from '@services/jobs'
+import { formatTimestamp } from '@utils/formatTimestamp'
 
 const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
-const jobs = await getJobs(lang)
+
+const day = (timestamp: number) => formatTimestamp({ timestamp, language: lang })
+const [job] = getJobs(lang)
+
+// the fill of a step: full at its edge, it thins out in squares on the way down
+const ORDER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
+const [CELL, ROWS] = [3, 18]
+const squares = Array.from({ length: ROWS * 4 }, (_, i) => [i % 4, Math.floor(i / 4)])
+	.filter(([x, y]) => 1 - y / ROWS > (ORDER[(y % 4) * 4 + x] + 0.5) / 16)
+	.map(([x, y]) => `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z`)
+	.join('')
+const sheet = `<svg xmlns='http://www.w3.org/2000/svg' width='${4 * CELL}' height='${ROWS * CELL}' shape-rendering='crispEdges'><path d='${squares}'/></svg>`
+const fill = `--fill: url("data:image/svg+xml,${encodeURIComponent(sheet).replace(/'/g, '%27')}")`
+const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title`) }))
 ---
 
-<Section class="p-layout flex items-start" id={id}>
-	<div class="mt-8 flex w-full max-w-4xl flex-col gap-8 md:mt-10 md:gap-10">
-		<Heading as="h2" variant="section">{t('experience.title')}</Heading>
-		<JobList {jobs} />
+<section id="experience" class="landing-section p-home" data-field="0.5">
+	<canvas data-ambient aria-hidden="true"></canvas>
+	<div class="story" style={fill}>
+		<div class="intro">
+			<h2 class="home-title">{t('experience.title')}</h2>
+			<p><Fit long={job.description} short={t('experience.short')} /></p>
+		</div>
+		{/* where there is no width for the texts on the steps, the drawing chooses the stage */}
+		<div class="steps" role="group" aria-label={t('experience.title')} data-solid>
+			{
+				path.map(({ years }, stage) => (
+					<button type="button" aria-current={stage === 0 ? 'step' : undefined} data-step={stage}>
+						<span>{years[lang].split(' – ')[0]}</span>
+						<b class="part" data-tone={layers[stage].tone}>
+							{layers[stage].title}
+						</b>
+						{layers
+							.slice(0, stage + 1)
+							.reverse()
+							.map(({ tone }, i) => (
+								<i class:list={['layer', i === 0 && 'new']} data-tone={tone} />
+							))}
+					</button>
+				))
+			}
+		</div>
+		<ol class="stairs">
+			{
+				path.map(({ years, name, work }, stage) => (
+					<li style={`--stage: ${stage}`} data-tone={layers[stage].tone}>
+						<div class="stage">
+							<span>{years[lang]}</span>
+							<h3>{name}</h3>
+							<p>{work[lang]}</p>
+						</div>
+						<b class="part" data-tone={layers[stage].tone}>
+							{layers[stage].title}
+						</b>
+						{/* the newest part lies on top of the ones I already had */}
+						<div class="layers" data-solid>
+							{layers
+								.slice(0, stage + 1)
+								.reverse()
+								.map(({ tone }, i) => (
+									<div class:list={['layer', i === 0 && 'new']} data-tone={tone} />
+								))}
+						</div>
+					</li>
+				))
+			}
+		</ol>
+		<div class="base" data-solid>
+			<div>
+				<span
+					class="logo"
+					style={`--logo: url("${job.logo.src}")`}
+					role="img"
+					aria-label={job.company}></span>
+				<b>{job.position}</b>
+				<span>{day(job.from)} – {job.to ? day(job.to) : t('job.present')}</span>
+			</div>
+			<button
+				type="button"
+				data-toggle-steps
+				data-pause={t('experience.pause')}
+				data-play={t('experience.play')}
+				aria-label={t('experience.pause')}
+				hidden
+			>
+				<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="currentColor">
+					<path class="pause" d="M4 3h3v10H4zM9 3h3v10H9z"></path>
+					<path class="play" d="M5 2.5v11l8.5-5.5z"></path>
+				</svg>
+			</button>
+			<div>
+				<b>{t('experience.studio')}</b>
+				<span>2026 – {t('job.present')}</span>
+			</div>
+		</div>
 	</div>
-</Section>
+</section>
+
+<script>
+	import { reducedMotion } from '@components/Field/glyphs'
+
+	let stop = () => {}
+	/** The step and the stage under the drawing follow each other, and go on by themselves until someone takes over. */
+	const follow = () => {
+		stop()
+		const stairs = document.querySelector<HTMLElement>('.stairs')
+		const board = document.querySelector<HTMLElement>('.steps')
+		const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-steps]')
+		if (!stairs || !board || !toggle) return
+		const steps = [...board.querySelectorAll<HTMLElement>('[data-step]')]
+		const go = (to: number, behavior: ScrollBehavior) => {
+			const [first, second] = stairs.children as unknown as HTMLElement[]
+			stairs.scrollTo({ left: to * (second.offsetLeft - first.offsetLeft), behavior })
+		}
+		// the clock is the line that fills up on the step, as in the slideshow of the first section
+		const play = (on: boolean) => {
+			board.toggleAttribute('data-auto', on)
+			toggle.toggleAttribute('data-on', on)
+			toggle.setAttribute('aria-label', (on ? toggle.dataset.pause : toggle.dataset.play)!)
+		}
+		steps.forEach((step, i) => {
+			step.addEventListener('click', () => {
+				play(false)
+				go(i, reducedMotion() ? 'instant' : 'smooth')
+			})
+			// back to the beginning at once: going through all of them again would be dizzying
+			step.addEventListener('animationend', ({ animationName }) => {
+				if (!animationName.includes('stay')) return
+				if (i + 1 < steps.length) go(i + 1, 'smooth')
+				else go(0, 'instant')
+			})
+		})
+		stairs.addEventListener('pointerdown', () => play(false), { passive: true })
+		toggle.addEventListener('click', () => play(!board.hasAttribute('data-auto')))
+		stairs.addEventListener(
+			'scroll',
+			() => {
+				const now = Math.round((stairs.scrollLeft / stairs.scrollWidth) * steps.length)
+				steps.forEach((step, i) => {
+					if (i !== now) step.removeAttribute('aria-current')
+					else if (!step.hasAttribute('aria-current')) step.setAttribute('aria-current', 'step')
+				})
+			},
+			{ passive: true }
+		)
+		const sight = new IntersectionObserver(
+			([entry]) => board.toggleAttribute('data-away', !entry.isIntersecting),
+			{ threshold: 0.9 }
+		)
+		sight.observe(stairs)
+		stop = () => sight.disconnect()
+		if (reducedMotion()) return
+		toggle.hidden = false
+		play(true)
+	}
+	document.addEventListener('astro:page-load', follow)
+</script>
+
+<style>
+	section {
+		position: relative;
+		display: grid;
+		align-content: center;
+		min-height: calc(100svh - 5rem);
+		padding-block: 3rem;
+	}
+	.story {
+		display: grid;
+		gap: 1.75rem;
+	}
+	.intro {
+		display: grid;
+		gap: 1rem;
+	}
+	.intro p {
+		max-width: 46ch;
+		font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+	.stairs {
+		display: grid;
+		gap: 2rem;
+	}
+	.stage {
+		display: grid;
+		gap: 0.3rem;
+		padding-bottom: 0.9rem;
+	}
+	.stage h3 {
+		font-size: 1.375rem;
+		font-weight: 700;
+		line-height: 1.2;
+	}
+	.stage p {
+		font-size: 1.0625rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+	.stage span,
+	.base span:not(.logo) {
+		color: rgb(var(--color-text-soft));
+	}
+	.layer {
+		position: relative;
+		background: rgb(var(--mood) / 0.14);
+	}
+	.layer::before {
+		position: absolute;
+		inset: 0;
+		background: rgb(var(--mood) / 0.38);
+		mask: var(--fill) 0 0 / auto var(--depth, 54px) repeat-x;
+		content: '';
+	}
+	/* the part that this stage adds stands out from the ones it already had */
+	.layer.new::before {
+		background: rgb(var(--mood) / 0.62);
+	}
+	.part {
+		color: color-mix(in srgb, rgb(var(--mood-ink)) 78%, rgb(var(--color-text)));
+		font-weight: 700;
+		line-height: 1.4;
+	}
+	.base {
+		display: grid;
+		gap: 1rem;
+	}
+	.base > div {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4rem 1.25rem;
+	}
+	/* the logo in the color of the text, so it reads in both themes */
+	.logo {
+		width: 9.5rem;
+		aspect-ratio: 149 / 24;
+		background: currentColor;
+		mask: var(--logo) left / contain no-repeat;
+	}
+	.base button {
+		display: none;
+	}
+	@keyframes fill {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+		to {
+			clip-path: inset(0);
+		}
+	}
+	@keyframes stay {
+		from {
+			scale: 0 1;
+		}
+		to {
+			scale: 1;
+		}
+	}
+	/* with little width the staircase stays whole and small; under it, one stage at a time */
+	@media (max-width: 1023px) {
+		section {
+			min-height: 0;
+			padding-block: 2.5rem;
+		}
+		.story {
+			gap: 0;
+		}
+		.steps {
+			--rise: 2.625rem;
+			--depth: 36px;
+			display: grid;
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			align-items: end;
+			margin-top: 1.75rem;
+		}
+		.steps button {
+			position: relative;
+			display: grid;
+			text-align: start;
+		}
+		.steps span {
+			padding-bottom: 0.3rem;
+			color: rgb(var(--color-text-soft));
+			font-size: 0.875rem;
+			line-height: 1.4;
+		}
+		.steps .layer {
+			height: var(--rise);
+			opacity: 0.55;
+		}
+		.steps .layer.new {
+			border-top: 3px solid rgb(var(--mood));
+			border-left: 3px solid rgb(var(--mood));
+		}
+		.steps [aria-current] .layer {
+			opacity: 1;
+		}
+		.steps [aria-current] span {
+			color: rgb(var(--color-text));
+			font-weight: 700;
+		}
+		/* how long this stage has left */
+		.steps [aria-current]::after {
+			position: absolute;
+			top: 1.525rem;
+			right: 0;
+			left: 0;
+			height: 3px;
+			background: rgb(var(--color-text));
+			content: '';
+			scale: 0 1;
+			transform-origin: left;
+		}
+		.steps[data-auto] [aria-current]::after {
+			animation: stay 6.5s steps(130);
+		}
+		/* and the step fills up with it */
+		.steps[data-auto] [aria-current] .layer::before {
+			animation: fill 6.5s steps(130);
+		}
+		.steps[data-away] [aria-current] .layer::before,
+		.steps[data-away] [aria-current]::after {
+			animation-play-state: paused;
+		}
+		.base button:not([hidden]) {
+			display: grid;
+			flex: none;
+			width: 2.75rem;
+			height: 2.75rem;
+			margin: -0.4rem -0.75rem -0.4rem auto;
+			place-items: center;
+		}
+		.base button[data-on] .play,
+		.base button:not([data-on]) .pause {
+			display: none;
+		}
+		/* it begins on its step and may run over the next ones */
+		.steps .part {
+			position: absolute;
+			z-index: 1;
+			top: calc(1.525rem + var(--rise) / 2);
+			left: 3px;
+			padding: 0.1rem 0.4rem;
+			background: rgb(var(--color-surface) / 0.96);
+			font-size: 0.8125rem;
+			white-space: nowrap;
+			translate: 0 -50%;
+		}
+		.base {
+			grid-row: 3;
+			padding-top: 0.75rem;
+			border-top: 3px solid rgb(var(--color-text) / 0.75);
+			grid-template-columns: minmax(0, 1fr) auto;
+			align-items: center;
+		}
+		.base > div {
+			gap: 0.2rem 1rem;
+		}
+		.base > div:last-child {
+			display: none;
+		}
+		.stairs {
+			grid-row: 4;
+			display: flex;
+			gap: 1.5rem;
+			margin-top: 1.5rem;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scrollbar-width: none;
+		}
+		.stairs li {
+			flex: 0 0 100%;
+			scroll-snap-align: start;
+		}
+		.stage {
+			max-width: 34rem;
+			padding-bottom: 0;
+		}
+		.stage h3 {
+			color: color-mix(in srgb, rgb(var(--mood-ink)) 78%, rgb(var(--color-text)));
+		}
+		.stairs .part,
+		.layers {
+			display: none;
+		}
+	}
+	/* title, staircase and stage in one screen: what a step changes has to be in view */
+	@media (max-width: 639px) {
+		section {
+			padding-block: 1.75rem;
+		}
+		.intro {
+			gap: 0.6rem;
+		}
+		.intro p {
+			font-size: 1rem;
+		}
+		.steps {
+			--rise: 2.25rem;
+			margin-top: 1rem;
+		}
+		.steps .part {
+			font-size: clamp(0.7rem, 3.5vw, 0.8125rem);
+		}
+		.steps button:last-child .part {
+			right: 0;
+			left: auto;
+		}
+		/* the steps already say the years */
+		.base > div {
+			flex-wrap: nowrap;
+			gap: min(0.75rem, 2.6vw);
+			white-space: nowrap;
+		}
+		.base .logo {
+			flex: none;
+			width: min(7rem, 27vw);
+		}
+		.base span:not(.logo) {
+			display: none;
+		}
+		.stairs {
+			margin-top: 1.1rem;
+		}
+	}
+	/* four steps up: the title takes the place above the low ones */
+	@media (min-width: 1024px) {
+		.steps {
+			display: none;
+		}
+		.story {
+			--rise: clamp(2.75rem, 8svh, 5.5rem);
+			gap: 0;
+		}
+		.intro {
+			width: 48%;
+			grid-area: 1 / 1;
+			z-index: 1;
+			align-self: start;
+		}
+		.intro h2 {
+			white-space: nowrap;
+		}
+		.stairs {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+			grid-area: 1 / 1;
+			align-items: end;
+			gap: 0;
+			/* the low steps leave this much for the title */
+			padding-top: clamp(4rem, 9svh, 6rem);
+		}
+		.stage {
+			padding-right: clamp(1.25rem, 2vw, 2.5rem);
+		}
+		.stairs li {
+			position: relative;
+		}
+		.layer {
+			height: var(--rise);
+		}
+		.layer.new {
+			border-top: 3px solid rgb(var(--mood));
+			border-left: 3px solid rgb(var(--mood));
+		}
+		/* over the newest layer, the one on top */
+		.part {
+			position: absolute;
+			z-index: 1;
+			bottom: calc(var(--rise) * (var(--stage) + 0.5));
+			left: 3px;
+			padding: 0.15rem 0.75rem;
+			background: rgb(var(--color-surface) / 0.96);
+			translate: 0 50%;
+		}
+		.base {
+			grid-template-columns: 3fr 1fr;
+			gap: 0;
+		}
+		.base > div {
+			padding: 0.9rem 1rem 0 0;
+			border-top: 3px solid rgb(var(--color-text) / 0.75);
+		}
+		.base > div:first-child {
+			margin-right: 3px;
+		}
+		.base > div:last-child {
+			border-color: rgb(var(--mood));
+		}
+	}
+	@media (min-width: 1024px) and (min-height: 860px) {
+		.story {
+			--depth: 72px;
+		}
+	}
+	@media (min-width: 1024px) and (max-height: 859px) {
+		section {
+			padding-block: 1.5rem;
+		}
+		.stage p {
+			font-size: 1rem;
+			line-height: 1.4;
+		}
+		.intro p {
+			font-size: 1.125rem;
+		}
+	}
+</style>

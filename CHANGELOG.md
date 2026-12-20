@@ -4,6 +4,35 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-12-20
+
+A new home, built around the products.
+
+### Added
+
+- **The products first**: Médano Labs, Medianera and Bitácora open the home in a
+  slideshow that can be paused, with a short film of each one.
+- **What I do** in four parts, and **How I got here** as a staircase where each stage
+  adds one of them. On phones the stages go on by themselves and can be pressed or slid.
+- **A closing scene**: a coast drawn with characters, with the daylight of the hour in
+  Uruguay.
+- **Short texts for phones**, in both languages.
+- A page for addresses that do not exist, a sitemap and a new card for shared links.
+
+### Changed
+
+- Oxanium for titles, names and controls, and Chakra Petch for running text.
+- A background that changes color with the section on screen and keeps its place when the
+  bar of a phone's browser hides.
+- Every control on a phone is at least 44 px, and the header takes less room.
+- The menu measures the page once per scroll instead of once per link, pictures and fonts
+  weigh less, and the browser keeps what it already downloaded.
+
+### Removed
+
+- The old project list with practice projects, the previous background and their
+  components.
+
 ## [2.2.0] - 2026-06-06
 
 The site is now fully bilingual.

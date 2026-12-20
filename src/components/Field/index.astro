@@ -1,0 +1,39 @@
+---
+// The background of every page. It is decoration: nothing on it has to be read.
+---
+
+<canvas data-field-canvas aria-hidden="true" transition:persist="field"></canvas>
+
+<script>
+	import { startField } from './field'
+	import { startAmbient } from './ambient'
+	import { watchPace } from './pace'
+
+	const canvas = document.querySelector<HTMLCanvasElement>('[data-field-canvas]')
+	if (canvas) startField(canvas)
+	watchPace()
+
+	let stop = () => {}
+	document.addEventListener('astro:page-load', () => {
+		stop()
+		stop = startAmbient()
+	})
+</script>
+
+<style>
+	canvas {
+		position: fixed;
+		inset: 0 0 auto;
+		z-index: -1;
+		width: 100%;
+		/* the window without the bar of the browser: the same height when the bar comes and goes */
+		height: 100vh;
+		height: 100lvh;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 0.5s;
+	}
+	canvas[data-drawn] {
+		opacity: 1;
+	}
+</style>

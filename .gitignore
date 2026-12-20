@@ -37,3 +37,6 @@ webwright/
 # Skills and writing experiments
 .agents/
 .codex/
+
+# local state of wrangler
+.wrangler/

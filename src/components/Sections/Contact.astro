@@ -1,61 +1,268 @@
 ---
-import Heading from '@components/Heading.astro'
-import Section from '@components/Section.astro'
-import type { SectionType } from 'types/index'
-import Socials from '@components/Socials/index.svelte'
-import FileDownloadIcon from '@components/Icons/FileDownloadIcon.svelte'
-import Text from '@components/Text.astro'
+// cspell:ignore baltazardevv
 import ActionLink from '@components/ActionLink.astro'
-import Card from '@components/Card.astro'
+import Fit from '@components/Fit.astro'
+import Icon from '@components/Icon.astro'
 import { getLang, useTranslations } from '@i18n/utils'
+import type { ComponentProps } from 'astro/types'
 
-interface Props {
-	id?: SectionType
-}
-
-const { id = '' } = Astro.props
 const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
-const blogHref = `${lang === 'es' ? '/es' : ''}/blog/`
+type IconName = ComponentProps<typeof Icon>['name']
+const links: { label: string; href: string; icon: IconName; target?: string }[] = [
+	{
+		label: t('contact.downloadCv'),
+		href: '/Baltazar%20Andersson%20CV.pdf',
+		target: '_blank',
+		icon: 'download'
+	},
+	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/baltazar-andersson', icon: 'linkedin' },
+	{ label: 'GitHub', href: 'https://github.com/baltazarandersson', icon: 'github' },
+	{ label: 'Blog', href: `${lang === 'es' ? '/es' : ''}/blog/`, icon: 'pen' }
+]
 ---
 
-<Section class="p-layout flex flex-col items-start" id={id}>
-	<div class="mt-8 flex w-full flex-1 flex-col gap-8 md:mt-10 md:gap-10">
-		<Heading as="h2" variant="section">{t('contact.title')}</Heading>
-
-		<div class="flex flex-col justify-center gap-12 font-heming lg:w-fit">
-			<Socials client:idle class="grid grid-flow-row grid-cols-2 gap-4 lg:w-fit lg:gap-8" labels />
-
-			<ActionLink
-				href="/Baltazar%20Andersson%20CV.pdf"
-				aria-label="download Baltazar's portfolio"
-				target="_blank"
-				class={`flex px-8 py-4 items-start justify-center gap-4 rounded-lg bg-zinc-400/10 backdrop-blur-3xl transition-all duration-200 hover:scale-105 hover:bg-amber-600/10 hover:text-orange-500 dark:bg-zinc-200/10 dark:hover:bg-amber-400/10 dark:hover:text-orange-400`}
-			>
-				<div class="shrink-0">
-					<FileDownloadIcon client:idle />
-				</div>
-				<Text as="span" variant="p2">{t('contact.downloadCv')}</Text>
-			</ActionLink>
-		</div>
-
-		<Card variant="plain" class="mt-auto w-full lg:w-fit">
-			<div
-				class="flex flex-col gap-4 text-center lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:text-left"
-			>
-				<div>
-					<Heading as="h3" variant="h3">{t('contact.readMoreTitle')}</Heading>
-					<Text as="p" variant="p2" class="text-muted dark:text-zinc-400">
-						{t('contact.readMoreText')}
-					</Text>
-				</div>
-				<ActionLink
-					href={blogHref}
-					class="flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 font-medium text-zinc-50 transition-colors hover:bg-orange-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:focus-visible:ring-offset-zinc-900"
-				>
-					<Text as="span" variant="p2">{t('contact.goToBlog')}</Text>
+<section id="contact" class="landing-section" data-field="0.5" data-mood="medano" data-shore>
+	<div class="call p-home">
+		<div class="row">
+			<h2 class="home-title"><Fit long={t('contact.title')} short={t('contact.title.short')} /></h2>
+			<div class="coast">
+				<span><span data-clock></span> {t('contact.time')}</span>
+				<ActionLink href={`https://diorama.medanolabs.com/?lang=${lang}`}>
+					{t('contact.coast')}
+					<Icon name="arrow" />
 				</ActionLink>
 			</div>
-		</Card>
+		</div>
+		<div class="row">
+			<div class="mail">
+				<a href="mailto:baltazardevv@gmail.com">baltazardevv<wbr />@gmail.com</a>
+				<button
+					type="button"
+					data-copy="baltazardevv@gmail.com"
+					data-done={t('contact.copied')}
+					aria-label={t('contact.copy')}
+				>
+					<Icon name="copy" />
+					<span aria-live="polite">{t('contact.copy')}</span>
+				</button>
+			</div>
+			<ul>
+				{
+					links.map(({ label, href, target, icon }) => (
+						<li>
+							<ActionLink {href} {target}>
+								<Icon name={icon} />
+								<span>{label}</span>
+							</ActionLink>
+						</li>
+					))
+				}
+			</ul>
+		</div>
 	</div>
-</Section>
+	<noscript>
+		<style is:inline>
+			[data-shore] {
+				--shore: url('/shore/day.webp');
+			}
+		</style>
+	</noscript>
+	<div class="view" aria-hidden="true"><canvas data-scene></canvas></div>
+</section>
+
+<script>
+	import { startShore } from '@components/Shore/shore'
+
+	let stop = () => {}
+
+	document.addEventListener('astro:page-load', () => {
+		stop()
+		const section = document.querySelector<HTMLElement>('[data-shore]')
+		stop = section ? startShore(section) : () => {}
+		const copy = section?.querySelector<HTMLButtonElement>('[data-copy]')
+		const label = copy?.querySelector('span')
+		if (!copy || !label) return
+		const before = label.textContent
+		copy.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(copy.dataset.copy!)
+			} catch {
+				// not allowed to: the address is left selected, ready to copy by hand
+				getSelection()?.selectAllChildren(section!.querySelector('.mail a')!)
+				return
+			}
+			label.textContent = copy.dataset.done!
+			label.dataset.said = ''
+			window.setTimeout(() => {
+				label.textContent = before
+				delete label.dataset.said
+			}, 2000)
+		})
+	})
+</script>
+
+<style>
+	/* the words above, on the page; the scene whole under them, with nothing on top */
+	section {
+		display: flex;
+		min-height: calc(100svh - 5rem);
+		flex-direction: column;
+		padding-top: 3rem;
+	}
+	.call {
+		display: grid;
+		gap: 1rem;
+	}
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem 2rem;
+	}
+	.coast {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 1.5rem;
+	}
+	.coast > span {
+		color: rgb(var(--color-text-soft));
+	}
+	.coast :global(a) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.35rem;
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--mood));
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.35em;
+	}
+	.mail {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem 1.25rem;
+	}
+	.mail a {
+		padding-block: 0.65rem;
+		font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+		font-weight: 700;
+		line-height: 1.2;
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--mood));
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.25em;
+	}
+	button,
+	li :global(a) {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		padding-inline: 1.15rem;
+		border: 1px solid rgb(var(--color-text) / 0.3);
+		border-radius: 8px;
+		background: rgb(var(--color-surface) / 0.7);
+		font-weight: 700;
+		transition: border-color 0.2s;
+	}
+	button {
+		min-width: 6.25rem;
+	}
+	button:hover,
+	li :global(a:hover) {
+		border-color: rgb(var(--color-text));
+	}
+	li:first-child :global(a) {
+		border-color: transparent;
+		background: rgb(var(--color-text));
+		color: rgb(var(--color-surface));
+	}
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+	.view {
+		position: relative;
+		min-height: 17rem;
+		flex: 1;
+		margin-top: 0.75rem;
+	}
+	.view canvas,
+	.view::before {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	/* without WebGL the first picture of the film stays */
+	.view::before {
+		background: var(--shore) 62% 50% / cover;
+		content: '';
+		mask-image: linear-gradient(transparent, #000 22%);
+	}
+	[data-drawn] .view::before {
+		display: none;
+	}
+	/* a canvas that lost its drawing is a white sheet over that picture */
+	section:not([data-drawn]) canvas[data-scene] {
+		visibility: hidden;
+	}
+	@media (max-width: 767px) {
+		section {
+			min-height: calc(100svh - 4rem);
+		}
+	}
+	/* the title, the time and the link share one line */
+	@media (min-width: 1024px) {
+		.call h2 {
+			font-size: clamp(1.75rem, 3.2vw, 3.5rem);
+		}
+	}
+	@media (max-width: 639px) {
+		.row {
+			display: contents;
+		}
+		.coast {
+			order: 1;
+			justify-content: space-between;
+			gap: 0 1rem;
+		}
+		/* the menu already says what time it is */
+		.coast > span {
+			display: none;
+		}
+		.mail {
+			flex-wrap: nowrap;
+			justify-content: space-between;
+			gap: 0.5rem;
+		}
+		.mail a {
+			padding-block: 0.8rem;
+			font-size: clamp(0.95rem, 5vw, 1.375rem);
+			white-space: nowrap;
+		}
+		button {
+			min-width: 2.75rem;
+			padding-inline: 0.75rem;
+		}
+		button span:not([data-said]) {
+			display: none;
+		}
+		li {
+			flex: 1 1 auto;
+		}
+		li:first-child {
+			flex-basis: 100%;
+		}
+		li :global(a) {
+			width: 100%;
+			padding-inline: 0.5rem;
+		}
+	}
+</style>

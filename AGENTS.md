@@ -11,8 +11,18 @@ This file is the operating guide for agents working in this repository. Keep it 
 - Blog content uses Astro Content Collections in `src/content/blog` with schema in `src/content.config.ts`.
 - Blog translations use separate Markdown entries with matching `translationKey` and `language: en`/`language: es`; the blog index should show one entry per translation group.
 - Shared UI lives in `src/components`.
+- `src/components/Field` is the background of every page: one WebGL gradient that drifts and follows the scroll, never the pointer. A section sets its strength with `data-field` and its colors with `data-mood`; sections in view blend. `ambient.ts` draws letters on the `[data-ambient]` canvas of each section, only where the page is empty: it measures every line of text, button and picture (add `data-solid` to anything else it must avoid) and keeps clear of them. A letter never changes, only its strength does: in soft layers, and it comes up slowly around the mouse. They run out before the closing scene. They are drawn once: only new rows, a change of colors or the mouse draw again. `form.ts` makes a `.frame` picture appear or change through characters; at rest only the picture is there. `clips.ts` plays the `data-clip` of the frames in view. `data-tone` gives an element one of the accents whatever is on screen. All of it is decorative (`aria-hidden`), works without WebGL and holds still with reduced motion.
+- `src/components/Shore` closes the home: the coast of Médano Labs as a small model seen from the air, one of the three films in `public/shore` (960×392, 24 fps, a 10 s loop), chosen by where the sun is in Uruguay at that moment. It is always daylight: by night it shows the sunset until midnight and then the sunrise. `ground.webp` (480×196) says what is in each spot (grass, leaves, houses, sand, water; steps of 32), and the shader chooses the character by that, the light and the edges. The three films and the map share one fixed camera: record them again together, never one alone. The shaders and the first picture are made ready in idle time and the film only when the section is near, so that arriving does not stop the scroll.
+- Effects ask `Field/pace.ts` what the device can take: a modest one, or one that drops frames on the first scrolls, gets fewer pixels and frames. A page that is not moving should cost almost nothing, so no smooth CSS loop over the background: it repaints the whole page at every refresh. The glass of the header is the only `backdrop-filter`, and a modest device (`html[data-modest]`) gets a plain one.
+- From 1024 px wide, each section of the home fits in the screen under the header, also at 720 px high.
+- The experience section is a staircase: each stage of `src/mocks/path.ts` adds one part of the work (`PARTS`) to the ones before, with the names and colors of the Scope section. From 1024 px the title lies over the low steps, so a longer title or intro has to be checked at 1280×720. Below that the drawing stays whole and small, each step is a button and one stage shows at a time; they go on by themselves, filling the step, until someone takes over; on a phone title, drawing and stage have to fit in one screen.
+- On phones the header is 64 px high and its controls are 44 px; check every page at 320, 360 and 390 px wide, in both languages and themes, and at both heights: an S25 gives 360×675 with the bar of the browser and 360×746 once it hides. Nothing drawn may depend on `innerHeight`, which changes between the two; use `svh` for what has to fit and `lvh` for backgrounds.
+- Phones have their own short texts (`*.short` in `src/i18n/ui.ts`, shown by `Fit.astro`); a title takes one line there. Both languages keep the same number of lines in each text, so the page is as tall in one as in the other.
+- Two fonts, both in `public/fonts` with their OFL licenses: Oxanium for titles, names and controls (`font-title`, `--title`) and Chakra Petch for running text. Heming only draws the characters of the backgrounds and the closing.
+- Product clips live in `public/clips` as `<id>-<lang>.mp4` (hero, 1120×700, 8 s) and `<id>-detail-<lang>.mp4` (the list, 800×500). Each has its first frame in `public/images/projects` under the same name: replace both together, or the picture jumps when the clip starts.
 - Blog-specific UI primitives live in `src/components/Blog` and should remain static Astro components unless interactivity is explicitly needed.
 - Landing data currently lives in `src/mocks` and is accessed through thin services in `src/services`.
+- What is on screen is measured once, in `src/store/section.ts`; the menu and its line only read it.
 - Utilities live in `src/utils`, shared constants in `src/constants`, and shared types in `src/types`.
 
 ## Commands
@@ -34,7 +44,7 @@ A Husky `pre-commit` hook runs `yarn run gate` on every commit (installed via th
 
 - Deploy target is a Cloudflare Worker with static assets (`wrangler.jsonc`), served only at `https://baltazar.medanolabs.com`. `yarn deploy` builds locally and publishes `dist/` through the local Wrangler session; nothing builds on push. `baltazar.vercel.app` only redirects to the new address.
 - `package.json` still pins the Linux Sharp binary in `optionalDependencies` and a `resolutions` entry for Sharp. They existed for the former Vercel (Linux x64) build and are not needed for the local build; remove them together the next time the lockfile is regenerated.
-- `astro.config.mjs` sets `site`; per-page Open Graph/Twitter tags in `Layout.astro` need it to build absolute `og:image`/canonical URLs. Blog posts may set a `heroImage` (public path) used as the share image; pages without one fall back to `/images/og/default.webp`.
+- `astro.config.mjs` sets `site`; per-page Open Graph/Twitter tags in `Layout.astro` need it to build absolute `og:image`/canonical URLs. Blog posts may set a `heroImage` (public path) used as the share image; pages without one share `/images/og/home-<lang>.jpg` (1200×630, the first section with the name). `public/_headers` sets how long the browser keeps each folder; `src/pages/sitemap.xml.ts` lists the pages and posts, and `404.astro` in each language is what the host shows for an address that does not exist.
 
 ## Internationalization (i18n)
 
@@ -83,14 +93,14 @@ A Husky `pre-commit` hook runs `yarn run gate` on every commit (installed via th
 
 ## Styling Conventions
 
-- Preserve the current visual language: dark mode, `font-heming`, zinc/indigo surfaces, primary color variable, and Tailwind utilities.
+- Preserve the current visual language: dark mode, Oxanium and Chakra Petch, zinc/indigo surfaces, primary color variable, and Tailwind utilities.
 - Tailwind 3 is the current target. Do not migrate to Tailwind 4 as part of unrelated work.
 - Prefer semantic design-system primitives in `src/components` before repeating Tailwind utility clusters.
 - Use `Container` for page width/padding, `Heading` with separate `as` and `variant`, and `Text` with valid semantic tags.
-- Use `Card`, `ActionLink`, `IconLink`, and `Badge` for reusable surfaces, links, icon-only links, and compact labels.
+- Use `Card`, `ActionLink`, and `Badge` for reusable surfaces, links, and compact labels.
 - Use `src/components/Blog` primitives for blog mocks and future blog pages before adding one-off article/card markup.
 - For stacking contexts, use explicit local layering instead of global negative z-index when possible.
-- The header should stay above page content; project cards should keep their image/overlay layering local.
+- The header should stay above page content.
 - Blog content is Markdown-first. Do not add MDX support unless a post explicitly needs embedded components.
 
 ## Auto-Update Rule
