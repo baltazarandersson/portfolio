@@ -7,7 +7,7 @@ export type Lang = keyof typeof languages
 export const ui = {
 	en: {
 		'meta.description':
-			"Baltazar Andersson's portfolio, made with Astro in addition with Svelte and Tailwind CSS.",
+			'Baltazar Andersson, fullstack engineer from Uruguay. The products I have built, my experience and how to reach me.',
 
 		'nav.experience': 'Experience',
 		'nav.projects': 'Projects',
@@ -17,11 +17,11 @@ export const ui = {
 		'presentation.greeting': 'Hi!',
 		'presentation.intro': 'My name is',
 		'presentation.detail':
-			'Fullstack engineer from Uruguay. I started in the frontend, took on backend work in production, and now I also build my own products. I work side by side with coding agents and look after every detail until it is in people’s hands.',
+			'Fullstack engineer from Uruguay. I started in frontend development, got involved in the backend over time, and now I also build my own products, from idea to deployment. I bring coding agents into a professional workflow and look after every detail along the way.',
 		// the short ones are for phones
 		'presentation.intro.short': 'I’m',
 		'presentation.detail.short':
-			'Fullstack engineer from Uruguay. I take products from idea to launch and look after every detail.',
+			'Fullstack engineer from Uruguay. I take products from idea to deployment and look after every detail along the way.',
 		'presentation.write': 'Write to me',
 		'presentation.work': 'What I built',
 		'presentation.pick': 'Choose a product',
@@ -29,8 +29,7 @@ export const ui = {
 		'presentation.play': 'Play the slideshow',
 
 		'experience.title': 'How I got here',
-		'experience.short':
-			'I joined VAIRIX as a React developer, and every project added a part of the work.',
+		'experience.short': 'I joined VAIRIX as a React developer and took on more with every project.',
 		'experience.pause': 'Pause the stages',
 		'experience.play': 'Play the stages',
 		'experience.studio': 'Our own studio',
@@ -47,8 +46,7 @@ export const ui = {
 			'Turning a loose idea into something defined: who it is for and what goes in first.',
 		'scope.interface.title': 'The interface',
 		'scope.interface.short': 'From landing page to 3D editor.',
-		'scope.interface.text':
-			'From a landing page to a 3D editor, and the components that hold them up.',
+		'scope.interface.text': 'From a landing page to a 3D editor, with their components.',
 		'scope.backend.title': 'The backend',
 		'scope.backend.short': 'APIs, access and live databases.',
 		'scope.backend.text': 'APIs, business rules, access control and databases already in use.',
@@ -75,7 +73,7 @@ export const ui = {
 		'theme.light': 'Switch to the light theme',
 		'theme.dark': 'Switch to the dark theme',
 		'nav.language': 'Language',
-		'contact.time': 'in Montevideo',
+		'contact.time': 'in Uruguay',
 		'contact.coast': 'Walk this coast in 3D',
 
 		'blog.eyebrow': 'Blog',
@@ -96,7 +94,7 @@ export const ui = {
 	},
 	es: {
 		'meta.description':
-			'Portfolio de Baltazar Andersson, hecho con Astro junto con Svelte y Tailwind CSS.',
+			'Baltazar Andersson, fullstack engineer de Uruguay. Los productos que construí, mi experiencia y cómo escribirme.',
 
 		'nav.experience': 'Experiencia',
 		'nav.projects': 'Proyectos',
@@ -106,10 +104,10 @@ export const ui = {
 		'presentation.greeting': '¡Hola!',
 		'presentation.intro': 'Me llamo',
 		'presentation.detail':
-			'Fullstack engineer de Uruguay. Empecé en el frontend, sumé el backend en producción y hoy también construyo mis propios productos. Trabajo codo a codo con agentes de código y cuido cada detalle hasta que está en uso.',
+			'Fullstack engineer de Uruguay. Empecé en el desarrollo frontend, con el tiempo me involucré en el backend y hoy también construyo mis propios productos, de la idea al despliegue. Integro agentes de código en un flujo de trabajo profesional y cuido cada detalle en el camino.',
 		'presentation.intro.short': 'Me llamo',
 		'presentation.detail.short':
-			'Fullstack engineer de Uruguay. Llevo productos de la idea al uso y cuido cada detalle en el camino.',
+			'Fullstack engineer de Uruguay. Llevo productos de la idea al despliegue y cuido cada detalle en el camino.',
 		'presentation.write': 'Escríbeme',
 		'presentation.work': 'Lo que construí',
 		'presentation.pick': 'Elige un producto',
@@ -118,7 +116,7 @@ export const ui = {
 
 		'experience.title': 'Cómo llegué hasta acá',
 		'experience.short':
-			'Entré a VAIRIX como desarrollador React, y cada proyecto sumó una parte del trabajo.',
+			'Entré a VAIRIX como desarrollador React y con cada proyecto fui tomando más responsabilidad.',
 		'experience.pause': 'Pausar las etapas',
 		'experience.play': 'Reanudar las etapas',
 		'experience.studio': 'Estudio propio',
@@ -135,8 +133,7 @@ export const ui = {
 			'Convertir una idea suelta en algo definido: para quién es y qué entra primero.',
 		'scope.interface.title': 'La interfaz',
 		'scope.interface.short': 'De una landing a un editor en 3D.',
-		'scope.interface.text':
-			'De una landing a un editor en 3D, y los componentes que los sostienen.',
+		'scope.interface.text': 'Desde una landing hasta un editor en 3D, con sus componentes.',
 		'scope.backend.title': 'El backend',
 		'scope.backend.short': 'APIs, accesos y datos en uso.',
 		'scope.backend.text': 'APIs, reglas de negocio, control de acceso y bases de datos ya en uso.',
@@ -163,7 +160,7 @@ export const ui = {
 		'theme.light': 'Cambiar al tema claro',
 		'theme.dark': 'Cambiar al tema oscuro',
 		'nav.language': 'Idioma',
-		'contact.time': 'en Montevideo',
+		'contact.time': 'en Uruguay',
 		'contact.coast': 'Recorre esta costa en 3D',
 
 		'blog.eyebrow': 'Blog',

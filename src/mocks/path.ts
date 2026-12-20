@@ -32,16 +32,16 @@ const path: Stage[] = [
 		years: { en: '2026', es: '2026' },
 		name: 'Seekr',
 		work: {
-			en: 'I came back for another product: who gets in, what they can touch and how it reaches production.',
-			es: 'Volví para otro producto, a trabajar en quién entra, qué puede tocar y cómo llega todo a producción.'
+			en: 'I came back to build their fine-tuning platform and helped shape how the team works with coding agents.',
+			es: 'Volví para desarrollar su plataforma de fine tuning y ayudé a definir cómo el equipo trabaja con agentes.'
 		}
 	},
 	{
 		years: { en: 'Today', es: 'Hoy' },
 		name: 'Médano Labs',
 		work: {
-			en: 'The studio I share with my brother Felix. This time the idea is ours too.',
-			es: 'El estudio que tengo con mi hermano Felix. La idea también es nuestra.'
+			en: 'The studio I share with my brother Felix, where we also make our own products.',
+			es: 'El estudio que tengo con mi hermano Felix, donde también hacemos nuestros propios productos.'
 		}
 	}
 ]
