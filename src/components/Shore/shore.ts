@@ -24,14 +24,14 @@ const GROUND = { grass: 1, leaves: 2, houses: 3, sand: 5, water: 6 }
 
 const LIGHT = `const vec3 LUMA=vec3(.3,.59,.11);
 vec3 grade(vec3 c){c=pow(clamp(c*uGain,0.,1.),vec3(.85));return clamp(mix(vec3(dot(c,LUMA)),c,1.3),0.,1.);}
-float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}`
 
 /** One pixel per cell: which character goes there. */
 const CHOOSE = `precision highp float;
 uniform sampler2D uFilm, uGround; uniform vec2 uGrid; uniform vec4 uPart; uniform float uGain;
 ${LIGHT}
 vec2 cell;
-float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 vec2 spot(vec2 to){return uPart.xy+clamp((cell+.5+to)/uGrid,0.,1.)*uPart.zw;}
 vec3 tone(vec2 to){return grade((texture2D(uFilm,spot(to+vec2(-.22,-.2))).rgb+texture2D(uFilm,spot(to+vec2(.22,.2))).rgb)*.5);}
 float light(vec2 to){return dot(tone(to),LUMA);}
@@ -77,9 +77,13 @@ void main(){
   // as with a lens close to a model, what is far up melts before the page takes over
   float far=1.-smoothstep(uFade*.5,uFade*1.5,u.y);
   vec3 col=mix(mix(under*uUnder,clamp(own*1.3+.02,0.,1.),ink*(1.-far*.75)),under,far*.45);
-  float a=smoothstep(0.,uFade,u.y)+(hash(gl_FragCoord.xy)-.5)*.012;
-  a=clamp(a*a*(1.5-.5*a),0.,1.);
-  gl_FragColor=vec4(col*a,a);
+  // the coast comes apart along an uneven outline, like the letters of the page: first the ground, then loose letters
+  vec2 spread=at*vec2(.0175,.03);
+  float rough=noise(spread*3.2+11.)*.62+noise(spread*8.5+4.)*.38, up=u.y/uFade, h=hash(cell+3.);
+  float a=smoothstep(0.,.62,up-rough*.72)+(hash(gl_FragCoord.xy)-.5)*.012;
+  a=clamp(a,0.,1.)*smoothstep(0.,.12,up);
+  float loose=smoothstep(h*.45,h*.45+.2,up-rough*.5)*ink*.8*smoothstep(0.,.1,up);
+  gl_FragColor=vec4(mix(clamp(own*1.15,0.,1.)*loose,col,a),a+loose*(1.-a));
 }`
 
 /** The lightest of a picture, leaving the extremes out. */
@@ -225,7 +229,7 @@ export function startShore(section: HTMLElement) {
 		showing.set('uScale', scale)
 		showing.set('uUnder', 0.5)
 		showing.set('uGain', gain)
-		showing.set('uFade', 0.2)
+		showing.set('uFade', 0.34)
 		showing.draw()
 		section.dataset.drawn = ''
 	}
