@@ -1,7 +1,7 @@
 ---
-import ActionLink from '../ActionLink.astro'
-import Heading from '../Heading.astro'
-import Text from '../Text.astro'
+// The top of a post, as the start of its reading column: the way back, when and how long, the title, what it is about
+// and the topics. The picture and the text follow in the same column, with the contents beside them.
+import Icon from '@components/Icon/Icon.astro'
 import PostMeta from './PostMeta.astro'
 import TagList from './TagList.astro'
 
@@ -9,7 +9,6 @@ type DateValue = Date | string
 type BlogTag = string | { label: string; href?: string }
 
 interface Props {
-	eyebrow?: string
 	title: string
 	description?: string
 	publishedAt: DateValue
@@ -22,7 +21,6 @@ interface Props {
 }
 
 const {
-	eyebrow,
 	title,
 	description,
 	publishedAt,
@@ -33,62 +31,70 @@ const {
 	backLabel = 'Back to blog',
 	class: className = ''
 } = Astro.props
-
-const hasBackSlot = Astro.slots.has('back')
-const hasActionsSlot = Astro.slots.has('actions')
 ---
 
-<header class:list={[className]}>
-	<div class="border-b border-border pb-8 dark:border-zinc-800 sm:pb-10 lg:pb-12">
-		{
-			(backHref || hasBackSlot || hasActionsSlot) && (
-				<div class="mb-6 flex items-center justify-between gap-4 text-sm font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400 sm:mb-8">
-					<div>
-						{backHref && (
-							<ActionLink
-								href={backHref}
-								data-article-back
-								class="-my-3 inline-flex min-h-11 items-center transition hover:text-primary"
-							>
-								{backLabel}
-							</ActionLink>
-						)}
-						<slot name="back" />
-					</div>
-					<slot name="actions" />
-				</div>
-			)
-		}
-		{
-			eyebrow && (
-				<Text
-					as="p"
-					variant="caption"
-					class="font-extrabold uppercase tracking-[0.2em] text-primary"
-				>
-					{eyebrow}
-				</Text>
-			)
-		}
-		<PostMeta
-			publishedAt={publishedAt}
-			updatedAt={updatedAt}
-			readingTime={readingTime}
-			class:list={[eyebrow ? 'mt-3' : '']}
-		/>
-		<Heading as="h1" variant="display" class="mt-5 text-start leading-tight sm:mt-6">
-			{title}
-		</Heading>
-		{
-			description && (
-				<Text
-					variant="lead"
-					class="mt-5 max-w-2xl leading-8 text-foreground dark:text-zinc-300 sm:mt-6"
-				>
-					{description}
-				</Text>
-			)
-		}
-		<TagList tags={tags} class="mt-7 sm:mt-9" />
+<header class:list={['article-head', className]}>
+	<div class="words">
+		<div class="top">
+			{
+				backHref && (
+					<a href={backHref} data-article-back class="back">
+						<Icon name="arrow-left" size={16} /> {backLabel}
+					</a>
+				)
+			}
+			<PostMeta {publishedAt} {updatedAt} {readingTime} />
+		</div>
+		<h1>{title}</h1>
+		{description && <p class="lead">{description}</p>}
+		<TagList {tags} />
 	</div>
 </header>
+
+<style>
+	.words {
+		display: grid;
+		max-width: 44rem;
+		gap: 1rem;
+		justify-items: start;
+	}
+	/* the way back and the dates share one line, so the top stays short */
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0 1.25rem;
+	}
+	.back {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		margin-block: -0.6rem;
+		font-size: 0.9375rem;
+		font-family: var(--title);
+		font-weight: 700;
+		transition: color 0.2s;
+	}
+	.back:hover {
+		color: rgb(var(--mood-ink));
+	}
+	h1 {
+		font-family: var(--title);
+		font-size: calc(clamp(2rem, 3.6vw, 3.25rem) * var(--title-size));
+		font-weight: var(--title-weight);
+		line-height: 1.05;
+		letter-spacing: -0.025em;
+		text-wrap: pretty;
+	}
+	.lead {
+		color: rgb(var(--color-text-soft));
+		font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+		line-height: 1.55;
+	}
+	@media (max-width: 639px) {
+		h1 {
+			font-size: 1.95rem;
+		}
+	}
+</style>

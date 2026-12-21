@@ -1,85 +1,222 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n'
-import Card from '@components/Card.astro'
-import Container from '@components/Container.astro'
-import Heading from '@components/Heading.astro'
-import Text from '@components/Text.astro'
-import PostCard from '@components/Blog/PostCard.astro'
+import Section from '@components/Section.astro'
+import Icon from '@components/Icon/Icon.astro'
+import Cover from '@components/Blog/Cover.astro'
+import PostMeta from '@components/Blog/PostMeta.astro'
+import PostRow from '@components/Blog/PostRow.astro'
 import TagList from '@components/Blog/TagList.astro'
 import { getPostsByLang, getPostSlug } from '@i18n/blog'
 import { getLang, useTranslations } from '@i18n/utils'
 
 const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
-
 const posts = await getPostsByLang(lang)
-
-const postCount = posts.length
-const topics = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =>
-	a.localeCompare(b)
-)
+const href = (id: string) => getRelativeLocaleUrl(lang, `/blog/${getPostSlug(id)}/`)
+// the latest one leads, with its picture; the rest follow as an archive, by year
+const [first, ...rest] = posts
+const years = Map.groupBy(rest, (post) => post.data.publishedAt.getUTCFullYear())
 ---
 
-<Container as="main" variant="section" class="relative py-24 sm:py-28 lg:py-32">
-	<div class="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
-		<aside class="h-max space-y-6 lg:sticky lg:top-32">
-			<div class="space-y-3">
-				<Text
-					as="p"
-					variant="caption"
-					class="font-extrabold uppercase tracking-[0.24em] text-primary"
-				>
-					{t('blog.eyebrow')}
-				</Text>
-				<Heading as="h1" variant="section" class="text-start text-foreground dark:text-indigo-50">
-					{t('blog.heading')}
-				</Heading>
-				<Text variant="body" class="leading-7 text-muted dark:text-zinc-400">
-					{t('blog.intro')}
-				</Text>
-			</div>
-
-			{
-				postCount > 0 && (
-					<div class="space-y-4 border-t border-border pt-6 dark:border-zinc-800">
-						<p class="text-sm font-bold uppercase tracking-[0.18em] text-muted dark:text-zinc-400">
-							{postCount} {postCount === 1 ? t('blog.article') : t('blog.articles')}
-						</p>
-						{topics.length > 0 && (
-							<TagList class="hidden lg:flex" tags={topics} ariaLabel={t('blog.topics')} />
-						)}
+<main class="relative flex flex-col">
+	<Section class="p-home writing" field={0.6} letters="left">
+		<div class="intro">
+			<h1 class="home-title">{t('blog.heading')}</h1>
+			<p>{t('blog.intro')}</p>
+		</div>
+		{
+			first ? (
+				<article class="feature" data-tone={first.data.mood}>
+					{first.data.cover && <Cover src={first.data.cover} alt={first.data.coverAlt} eager />}
+					<div class="text">
+						<PostMeta
+							publishedAt={first.data.publishedAt}
+							updatedAt={first.data.updatedAt}
+							readingTime={first.data.readingTime}
+						/>
+						<h2>
+							<a href={href(first.id)}>{first.data.title}</a>
+						</h2>
+						<p class="what">{first.data.description}</p>
+						<TagList tags={first.data.tags} />
+						<span class="go" aria-hidden="true">
+							{t('post.readArticle')} <Icon name="arrow-right" size={16} />
+						</span>
 					</div>
-				)
-			}
-		</aside>
+				</article>
+			) : (
+				<p class="empty">{t('blog.empty')}</p>
+			)
+		}
+		{
+			rest.length > 0 && (
+				<div class="archive">
+					<h2 class="label">{t('blog.more')}</h2>
+					{[...years].map(([year, list]) => (
+						<section class="year" aria-labelledby={`year-${year}`}>
+							<h3 id={`year-${year}`}>{year}</h3>
+							<ol>
+								{list.map((post) => (
+									<PostRow
+										title={post.data.title}
+										description={post.data.description}
+										href={href(post.id)}
+										publishedAt={post.data.publishedAt}
+										cover={post.data.cover}
+										mood={post.data.mood}
+									/>
+								))}
+							</ol>
+						</section>
+					))}
+				</div>
+			)
+		}
+	</Section>
+</main>
 
-		<section aria-label={t('blog.heading')}>
-			{
-				postCount > 0 ? (
-					<div class="grid gap-6 sm:gap-8">
-						{posts.map((post, index) => (
-							<PostCard
-								title={post.data.title}
-								description={post.data.description}
-								href={getRelativeLocaleUrl(lang, `/blog/${getPostSlug(post.id)}/`)}
-								publishedAt={post.data.publishedAt}
-								updatedAt={post.data.updatedAt}
-								readingTime={post.data.readingTime}
-								tags={post.data.tags}
-								featured={index === 0}
-							/>
-						))}
-					</div>
-				) : (
-					<Card
-						as="section"
-						variant="plain"
-						class="rounded-2xl border border-dashed border-border p-6 text-foreground backdrop-blur-md dark:border-indigo-50/20 dark:text-indigo-100/70"
-					>
-						{t('blog.empty')}
-					</Card>
-				)
-			}
-		</section>
-	</div>
-</Container>
+<style>
+	/* like a section of the home: a screen at least, the title on top and the latest post across the width */
+	.writing {
+		position: relative;
+		display: grid;
+		align-content: start;
+		gap: clamp(2rem, 6svh, 4rem);
+		/* the only part of the page: from under the header to the bottom of the screen */
+		min-height: 100svh;
+		padding-block: var(--below-header) 4rem;
+	}
+	.intro {
+		display: grid;
+		max-width: 40rem;
+		gap: 1rem;
+	}
+	.intro p {
+		max-width: 38ch;
+		color: rgb(var(--color-text-soft));
+		font-size: 1.125rem;
+		line-height: 1.6;
+	}
+
+	/* the picture and the words side by side, the whole of it one link */
+	.feature {
+		position: relative;
+		display: grid;
+		align-items: center;
+		gap: 1.5rem clamp(2rem, 4vw, 4.5rem);
+	}
+	@media (min-width: 700px) {
+		.feature {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+	@media (min-width: 1024px) {
+		.feature {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		}
+	}
+	/* never more than about half a screen tall */
+	.feature :global(.cover) {
+		width: min(100%, 50svh * 1.6);
+		transition: box-shadow 0.25s;
+	}
+	.feature :global(.cover img) {
+		transition: scale 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.feature:hover :global(.cover) {
+		box-shadow: 0 0 0 2px rgb(var(--mood));
+	}
+	.feature:hover :global(.cover img) {
+		scale: 1.025;
+	}
+	.text {
+		display: grid;
+		gap: 0.9rem;
+		justify-items: start;
+	}
+	.text h2 {
+		font-family: var(--title);
+		font-size: clamp(1.75rem, 2.7vw, 2.6rem);
+		font-weight: 700;
+		line-height: 1.08;
+		letter-spacing: -0.02em;
+		text-wrap: balance;
+		transition: color 0.2s;
+	}
+	.text h2 a::after {
+		position: absolute;
+		inset: 0;
+		content: '';
+	}
+	.what {
+		color: rgb(var(--color-text-soft));
+		font-size: 1.0625rem;
+		line-height: 1.6;
+	}
+	.go {
+		margin-top: 0.5rem;
+		font-family: var(--title);
+		font-weight: 700;
+		text-decoration: underline;
+		text-decoration-color: rgb(var(--mood));
+		text-decoration-thickness: 2px;
+		text-underline-offset: 0.35em;
+	}
+	.go :global(svg) {
+		display: inline-block;
+		vertical-align: -0.15em;
+		transition: translate 0.2s;
+	}
+	.feature:hover h2,
+	.feature:focus-within h2 {
+		color: rgb(var(--mood-ink));
+	}
+	.feature:hover .go :global(svg) {
+		translate: 0.3rem;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.feature :global(.cover img),
+		.go :global(svg) {
+			transition: none;
+		}
+	}
+
+	/* the archive: a year to the side, its posts in rows; it keeps reading well with dozens of them */
+	.archive {
+		display: grid;
+		gap: 1rem;
+		margin-top: clamp(1rem, 4svh, 2.5rem);
+	}
+	.label {
+		font-family: var(--title);
+		font-size: clamp(1.375rem, 2vw, 1.75rem);
+		font-weight: 700;
+	}
+	.year {
+		display: grid;
+		gap: 0.5rem 2rem;
+	}
+	.year h3 {
+		color: rgb(var(--color-text-soft));
+		font-family: var(--title);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.year ol {
+		border-bottom: 1px solid rgb(var(--color-text) / 0.12);
+	}
+	@media (min-width: 1024px) {
+		.year {
+			grid-template-columns: 6rem minmax(0, 1fr);
+		}
+		.year h3 {
+			position: sticky;
+			top: var(--below-header);
+			padding-top: 1.45rem;
+		}
+	}
+	.empty {
+		color: rgb(var(--color-text-soft));
+	}
+</style>

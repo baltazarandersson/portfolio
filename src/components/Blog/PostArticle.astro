@@ -1,10 +1,14 @@
 ---
+// A post in three parts on the shared background, all in the post's colors and all with letters in their empty space:
+// the top, the text with its contents, and the end. A long part draws its letters in tiles (Field/ambient.ts).
 import { render } from 'astro:content'
 import type { CollectionEntry } from 'astro:content'
-import Container from '@components/Container.astro'
+import Section from '@components/Section.astro'
+import Icon from '@components/Icon/Icon.astro'
 import ArticleHeader from '@components/Blog/ArticleHeader.astro'
 import ShareLinks from '@components/Blog/ShareLinks.svelte'
 import Prose from '@components/Blog/Prose.astro'
+import Cover from '@components/Blog/Cover.astro'
 import TableOfContents from '@components/Blog/TableOfContents.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 
@@ -19,51 +23,119 @@ const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
 const backHref = lang === 'es' ? '/es/blog/' : '/blog/'
 const postUrl = new URL(Astro.url.pathname, Astro.site).href
+const { mood } = post.data
 
-const tableOfContentsItems = headings
+const contents = headings
 	.filter((heading) => heading.depth === 2)
 	.map((heading) => ({ id: heading.slug, label: heading.text }))
-
-const hasToc = tableOfContentsItems.length > 0
 ---
 
-<Container
-	as="main"
-	variant={hasToc ? 'section' : 'article'}
-	class="relative py-24 sm:py-28 lg:py-32"
->
-	<div
-		class:list={[
-			'grid gap-8 sm:gap-10',
-			hasToc ? 'lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start lg:gap-12' : ''
-		]}
-	>
-		<article
-			class="min-w-0 rounded-3xl border border-border bg-surface-elevated/70 p-5 shadow-sm backdrop-blur-md dark:border-indigo-50/10 dark:bg-zinc-950/40 max-sm:-mx-3 sm:p-8 lg:p-10"
-		>
-			<ArticleHeader
-				title={post.data.title}
-				description={post.data.description}
-				publishedAt={post.data.publishedAt}
-				updatedAt={post.data.updatedAt}
-				readingTime={post.data.readingTime}
-				tags={post.data.tags}
-				backHref={backHref}
-				backLabel={t('post.backToBlog')}
-			>
-				<ShareLinks slot="actions" client:idle url={postUrl} title={post.data.title} lang={lang} />
-			</ArticleHeader>
-			<Prose>
+<main class="relative flex flex-col" data-reading>
+	<Section class="p-home head track" field={0.7} {mood} letters>
+		<ArticleHeader
+			title={post.data.title}
+			description={post.data.description}
+			publishedAt={post.data.publishedAt}
+			updatedAt={post.data.updatedAt}
+			readingTime={post.data.readingTime}
+			tags={post.data.tags}
+			backHref={backHref}
+			backLabel={t('post.backToBlog')}
+		/>
+	</Section>
+
+	<Section class="p-home body track" field={0.3} {mood} letters>
+		<aside>
+			{contents.length > 0 && <TableOfContents items={contents} />}
+			<ShareLinks client:idle url={postUrl} title={post.data.title} lang={lang} />
+		</aside>
+		<div class="column">
+			{post.data.cover && <Cover src={post.data.cover} alt={post.data.coverAlt} eager />}
+			<Prose as="article">
 				<Content />
 			</Prose>
-		</article>
+		</div>
+	</Section>
 
-		{
-			hasToc && (
-				<aside class="hidden lg:sticky lg:top-28 lg:block">
-					<TableOfContents items={tableOfContentsItems} />
-				</aside>
-			)
+	<Section class="p-home end track" field={0.6} {mood} letters>
+		<div class="close">
+			<a href={backHref} class="back"><Icon name="arrow-left" /> {t('post.backToBlog')}</a>
+			<ShareLinks client:idle url={postUrl} title={post.data.title} lang={lang} />
+		</div>
+	</Section>
+</main>
+
+<style>
+	/* Every part of a post uses the same two tracks, centred on the page: the text at a width that reads well, and
+	   beside it the contents. The words of the top, the picture, the text and the end share one left edge, and the
+	   margins on both sides stay even; the empty side of the top is where the letters grow. */
+	.track {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 44rem);
+		justify-content: center;
+		align-items: start;
+	}
+	@media (min-width: 1152px) {
+		.track {
+			grid-template-columns: minmax(0, 44rem) 13rem;
+			column-gap: clamp(3rem, 5vw, 5rem);
 		}
-	</div>
-</Container>
+	}
+	.head {
+		padding-block: var(--below-header) clamp(1.5rem, 4svh, 2.5rem);
+	}
+	.body {
+		padding-block: 0 4rem;
+	}
+	.column {
+		display: grid;
+		gap: clamp(2rem, 5svh, 3rem);
+		min-width: 0;
+	}
+	/* the picture as a band at the width of the text, so the first paragraph comes into the first screen too */
+	@media (min-width: 640px) {
+		.column > :global(.cover) {
+			aspect-ratio: 2 / 1;
+		}
+	}
+	aside {
+		display: none;
+	}
+	@media (min-width: 1152px) {
+		aside {
+			position: sticky;
+			top: var(--below-header);
+			display: grid;
+			grid-row: 1;
+			grid-column: 2;
+			gap: 2rem;
+			justify-items: start;
+		}
+	}
+	.end {
+		align-items: center;
+		min-height: 40svh;
+		padding-block: 3rem;
+	}
+	.close {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+	.back {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.5rem;
+		font-family: var(--title);
+		font-size: 1.25rem;
+		font-weight: 700;
+		transition: color 0.2s;
+	}
+	.back:hover {
+		color: rgb(var(--mood-ink));
+	}
+</style>

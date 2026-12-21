@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte'
 	import { HEADER_TITLE, HEADER_HEIGHT } from '@constants/index'
-	import ArrowLeftIcon from '@components/Icons/ArrowLeftIcon.svelte'
+	import Icon from '@components/Icon/Icon.svelte'
 
 	export let backLabel = 'Back to blog'
 	export let backHref = '/blog/'
@@ -49,7 +49,7 @@
 <div class="relative grid items-center whitespace-nowrap text-base md:text-lg">
 	<a
 		href={homeHref}
-		class="col-start-1 row-start-1 flex min-h-11 items-center rounded-sm transition-opacity duration-200 hover:text-orange-500 motion-reduce:transition-none dark:hover:text-orange-400"
+		class="col-start-1 row-start-1 flex min-h-11 items-center rounded-sm transition-opacity duration-200 hover:text-[rgb(var(--mood-ink))] motion-reduce:transition-none"
 		class:pointer-events-none={showBack}
 		style:opacity={showBack ? 0 : 1}
 		aria-hidden={showBack}
@@ -60,13 +60,13 @@
 	<a
 		href={backHref}
 		aria-label={backLabel}
-		class="col-start-1 row-start-1 flex min-h-11 items-center gap-1.5 rounded-sm transition-[opacity,color] duration-200 hover:text-orange-500 active:text-orange-500 motion-reduce:transition-none dark:hover:text-orange-400 dark:active:text-orange-400"
+		class="col-start-1 row-start-1 flex min-h-11 items-center gap-1.5 rounded-sm transition-[opacity,color] duration-200 hover:text-[rgb(var(--mood-ink))] active:text-[rgb(var(--mood-ink))] motion-reduce:transition-none"
 		class:pointer-events-none={!showBack}
 		style:opacity={showBack ? 1 : 0}
 		aria-hidden={!showBack}
 		tabindex={showBack ? 0 : -1}
 	>
-		<ArrowLeftIcon class="h-4 w-4 shrink-0" aria-hidden="true" />
+		<Icon name="arrow-left" size={16} class="shrink-0" />
 		<span>{backLabel}</span>
 	</a>
 </div>

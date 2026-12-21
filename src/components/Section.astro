@@ -1,0 +1,28 @@
+---
+// One part of a page on the shared background (Field/): how strongly the background comes up while it is in view,
+// whose colors it takes, and whether letters grow in its empty space. The home and the blog are made of these.
+import type { HTMLAttributes } from 'astro/types'
+import type { Mood } from '@components/Field/moods'
+
+interface Props extends HTMLAttributes<'section'> {
+	/** how strongly the background comes up while this part is in view, from 0 to 1 */
+	field: number
+	/** the colors of the background and of the accent; the base ones when left out */
+	mood?: Mood
+	/** letters in the empty space: everywhere, gathered by words on the left, or running out at the bottom */
+	letters?: boolean | 'left' | 'ends'
+	/** the edges where the letters thin out, because the part beside has none */
+	fade?: 'top' | 'bottom' | 'both'
+}
+
+const { field, mood, letters = false, fade, class: className, ...attrs } = Astro.props
+---
+
+<section {...attrs} class:list={['landing-section', className]} data-field={field} data-mood={mood}>
+	{
+		letters && (
+			<canvas data-ambient={letters === true ? '' : letters} data-fade={fade} aria-hidden="true" />
+		)
+	}
+	<slot />
+</section>

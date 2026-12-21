@@ -1,0 +1,336 @@
+---
+// A stage for the background and its letters, to play with and record clips: a word the letters flow around, the mix
+// between two moods, how strongly the background comes up and how the letters gather. H hides the controls and the
+// header, and a double tap on the background brings them back on a phone. Out of the search engines and the sitemap.
+import Layout from '@layouts/Layout.astro'
+import Section from '@components/Section.astro'
+import { MOODS } from '@components/Field/moods'
+---
+
+<Layout title="ASCII lab | Baltazar Andersson" hidden>
+	<main class="lab">
+		<Section
+			class="stage"
+			field={0.8}
+			mood="base"
+			letters
+			data-blend="0"
+			data-blend-to="medianera"
+			data-stage
+		>
+			<h1 class="word" contenteditable="plaintext-only" spellcheck="false" data-word>Médano</h1>
+		</Section>
+
+		<form class="panel" data-panel aria-label="Controls">
+			<label class="from">
+				<span>From</span>
+				<select name="from">
+					{MOODS.map((mood) => <option selected={mood === 'base'}>{mood}</option>)}
+				</select>
+			</label>
+			<label class="mix">
+				<span>Mix</span>
+				<input type="range" name="blend" min="0" max="1" step="0.01" value="0" />
+			</label>
+			<label class="to">
+				<span>To</span>
+				<select name="to">
+					{MOODS.map((mood) => <option selected={mood === 'medianera'}>{mood}</option>)}
+				</select>
+			</label>
+			<label class="glow">
+				<span>Glow</span>
+				<input type="range" name="field" min="0" max="1" step="0.01" value="0.8" />
+			</label>
+			<label class="size">
+				<span>Word size</span>
+				<input type="range" name="size" min="0" max="1" step="0.01" value="0.6" />
+			</label>
+			<label class="spread">
+				<span>Letters</span>
+				<select name="letters">
+					<option value="">Fill the space</option>
+					<option value="left">Frame a left column</option>
+					<option value="ends">Fade out at the bottom</option>
+				</select>
+			</label>
+			<div class="actions">
+				<button type="button" data-auto aria-pressed="false">Auto mix</button>
+				<button type="button" data-hide>Hide <kbd>H</kbd></button>
+			</div>
+		</form>
+	</main>
+</Layout>
+
+<script>
+	type Rgb = [number, number, number]
+
+	let stop = () => {}
+
+	function startLab() {
+		const root = document.documentElement
+		const stage = document.querySelector<HTMLElement>('[data-stage]')
+		const panel = document.querySelector<HTMLFormElement>('[data-panel]')
+		const word = document.querySelector<HTMLElement>('[data-word]')
+		const layer = stage?.querySelector<HTMLCanvasElement>('canvas[data-ambient]')
+		if (!stage || !panel || !word || !layer) return () => {}
+		const field = (name: string) =>
+			panel.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement
+
+		/** The accent of each mood in the current theme, read from the page's own styles. */
+		const inks = new Map<string, { mood: Rgb; ink: Rgb }>()
+		const readInks = () => {
+			const was = root.dataset.mood
+			const read = (name: string) =>
+				getComputedStyle(root).getPropertyValue(name).trim().split(/\s+/).map(Number) as Rgb
+			root.style.removeProperty('--mood')
+			root.style.removeProperty('--mood-ink')
+			for (const option of (field('from') as HTMLSelectElement).options) {
+				root.dataset.mood = option.value
+				inks.set(option.value, { mood: read('--mood'), ink: read('--mood-ink') })
+			}
+			if (was) root.dataset.mood = was
+		}
+		const mix = (a: Rgb, b: Rgb, t: number) =>
+			a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(' ')
+
+		const paint = () => {
+			const from = field('from').value
+			const to = field('to').value
+			const blend = Number(field('blend').value)
+			stage.dataset.mood = from
+			stage.dataset.blendTo = to
+			stage.dataset.blend = String(blend)
+			stage.dataset.field = field('field').value
+			const a = inks.get(from)
+			const b = inks.get(to)
+			if (a && b) {
+				root.style.setProperty('--mood', mix(a.mood, b.mood, blend))
+				root.style.setProperty('--mood-ink', mix(a.ink, b.ink, blend))
+			}
+			document.dispatchEvent(new Event('field:change'))
+		}
+		const measure = () => document.dispatchEvent(new Event('ambient:measure'))
+		const size = () => {
+			word.style.setProperty('--size', field('size').value)
+			measure()
+		}
+
+		let auto = 0
+		const swing = (now: number) => {
+			// back and forth over eight seconds, easing at both ends
+			const t = (1 - Math.cos((now / 8000) * Math.PI * 2)) / 2
+			;(field('blend') as HTMLInputElement).value = t.toFixed(3)
+			paint()
+			auto = requestAnimationFrame(swing)
+		}
+		const autoButton = panel.querySelector<HTMLButtonElement>('[data-auto]')!
+		const toggleAuto = () => {
+			const on = !auto
+			autoButton.setAttribute('aria-pressed', String(on))
+			if (on) auto = requestAnimationFrame(swing)
+			else {
+				cancelAnimationFrame(auto)
+				auto = 0
+			}
+		}
+		const toggleClean = () => root.toggleAttribute('data-lab-clean')
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key.toLowerCase() !== 'h' || event.target === word) return
+			if ((event.target as HTMLElement).closest('input, select')) return
+			toggleClean()
+		}
+
+		const onInput = (event: Event) => {
+			const name = (event.target as HTMLInputElement).name
+			if (name === 'size') size()
+			else if (name === 'letters') {
+				layer.dataset.ambient = field('letters').value
+				measure()
+			} else paint()
+		}
+		const theme = new MutationObserver(() => {
+			readInks()
+			paint()
+		})
+
+		const panelSize = new ResizeObserver(() => {
+			root.style.setProperty('--panel', `${panel.offsetHeight}px`)
+			measure()
+		})
+		panelSize.observe(panel)
+		readInks()
+		paint()
+		size()
+		panel.addEventListener('input', onInput)
+		word.addEventListener('input', measure)
+		autoButton.addEventListener('click', toggleAuto)
+		panel.querySelector('[data-hide]')!.addEventListener('click', toggleClean)
+		window.addEventListener('keydown', onKey)
+		const onDouble = (event: MouseEvent) => event.target !== word && toggleClean()
+		stage.addEventListener('dblclick', onDouble)
+		theme.observe(root, { attributes: true, attributeFilter: ['class'] })
+
+		return () => {
+			cancelAnimationFrame(auto)
+			theme.disconnect()
+			panelSize.disconnect()
+			root.style.removeProperty('--panel')
+			window.removeEventListener('keydown', onKey)
+			// the accent set by hand must not follow to the next page
+			root.style.removeProperty('--mood')
+			root.style.removeProperty('--mood-ink')
+			root.removeAttribute('data-lab-clean')
+		}
+	}
+
+	document.addEventListener('astro:page-load', () => {
+		stop()
+		stop = startLab()
+	})
+	document.addEventListener('astro:before-swap', () => {
+		stop()
+		stop = () => {}
+	})
+</script>
+
+<style>
+	.stage {
+		position: relative;
+		display: grid;
+		place-items: center;
+		min-height: 100svh;
+		/* the word stays clear of the controls, whatever height they take */
+		padding: var(--below-header) 1.5rem calc(var(--panel, 6rem) + 2rem);
+	}
+	.word {
+		max-width: 100%;
+		font-family: var(--title);
+		font-size: calc(clamp(3rem, 6vw, 5rem) + var(--size, 0.6) * clamp(3rem, 14vw, 14rem));
+		font-weight: 800;
+		line-height: 0.95;
+		letter-spacing: -0.03em;
+		text-align: center;
+		overflow-wrap: anywhere;
+		outline: none;
+		caret-color: rgb(var(--mood));
+	}
+	/* one row on a wide screen: the colors first, then the look, then the actions; on a phone the same in a grid */
+	.panel {
+		position: fixed;
+		right: 1rem;
+		bottom: 1rem;
+		left: 1rem;
+		z-index: 10;
+		display: grid;
+		grid-template-columns: auto minmax(9rem, 1fr) auto 7rem 7rem auto auto;
+		align-items: end;
+		gap: 0 1rem;
+		width: fit-content;
+		max-width: calc(100% - 2rem);
+		margin-inline: auto;
+		padding: 0.75rem 1rem;
+		border-radius: 14px;
+		background: rgb(var(--color-surface) / 0.85);
+		box-shadow: 0 0 0 1px rgb(var(--color-text) / 0.12);
+		backdrop-filter: blur(16px);
+		font-size: 0.8125rem;
+		white-space: nowrap;
+	}
+	.mix {
+		min-width: 12rem;
+	}
+	label {
+		display: grid;
+		gap: 0.25rem;
+		color: rgb(var(--color-text-soft));
+		font-family: var(--title);
+		font-weight: 600;
+	}
+	.actions {
+		display: flex;
+		gap: 0.5rem;
+	}
+	select,
+	button {
+		min-height: 2.5rem;
+		padding-inline: 0.7rem;
+		border-radius: 8px;
+		background: rgb(var(--color-surface));
+		box-shadow: 0 0 0 1px rgb(var(--color-text) / 0.18);
+		color: rgb(var(--color-text));
+		font-family: var(--title);
+		font-weight: 600;
+	}
+	kbd {
+		margin-left: 0.25rem;
+		padding: 0 0.3rem;
+		border-radius: 4px;
+		box-shadow: 0 0 0 1px rgb(var(--color-text) / 0.25);
+		font-family: inherit;
+		font-size: 0.75rem;
+	}
+	button[aria-pressed='true'] {
+		background: rgb(var(--mood));
+		color: rgb(var(--color-surface));
+	}
+	input[type='range'] {
+		width: 100%;
+		min-height: 2.5rem;
+		accent-color: rgb(var(--mood));
+	}
+	@media (max-width: 1099px) {
+		.panel {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			grid-template-areas:
+				'from mix to'
+				'glow size spread'
+				'actions actions actions';
+			gap: 0.5rem 0.75rem;
+			width: auto;
+		}
+		.from {
+			grid-area: from;
+		}
+		.mix {
+			grid-area: mix;
+			min-width: 0;
+		}
+		.to {
+			grid-area: to;
+		}
+		.glow {
+			grid-area: glow;
+		}
+		.size {
+			grid-area: size;
+		}
+		.spread {
+			grid-area: spread;
+		}
+		.actions {
+			grid-area: actions;
+		}
+		.actions button {
+			flex: 1;
+		}
+	}
+	@media (max-width: 479px) {
+		.panel {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-areas:
+				'mix mix'
+				'from to'
+				'glow size'
+				'spread actions';
+		}
+		.panel select {
+			width: 100%;
+		}
+	}
+	/* to record: only the background, the letters and the word */
+	:global(:root[data-lab-clean]) .panel,
+	:global(:root[data-lab-clean] header) {
+		display: none;
+	}
+</style>

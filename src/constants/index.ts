@@ -1,6 +1,6 @@
 import type { ThemeType } from 'types/index'
 
-export const SECTIONS = ['presentation', 'projects', 'experience', 'contact', 'blog']
+export const SECTIONS = ['presentation', 'scope', 'projects', 'experience', 'contact', 'blog']
 
 export const DEFAULT_LANGUAGE = 'en-EN'
 

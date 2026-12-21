@@ -1,8 +1,7 @@
 ---
-import Text from '@components/Text.astro'
 import { SECTIONS, HEADER_HEIGHT, HEADER_TITLE } from '@constants/index'
 import NavBar from '@components/Header/NavBar.svelte'
-import ThemeSwitch from '@components/ThemeSwitch.svelte'
+import ThemeSwitch from '@components/ThemeSwitch.astro'
 import Hamburguer from './Hamburguer.svelte'
 import Drawer from '@components/Drawer.svelte'
 import NavSection from '@components/NavSection.svelte'
@@ -23,14 +22,18 @@ const t = useTranslations(lang)
 const [presentationSection, ...otherSections] = SECTIONS
 
 const navLabels: Record<string, string> = {
+	scope: t('nav.scope'),
 	experience: t('nav.experience'),
 	projects: t('nav.projects'),
 	contact: t('nav.contact'),
 	blog: t('nav.blog')
 }
 const drawerItems = otherSections.map((section) => ({ section, label: navLabels[section] }))
-
-const themes = { toLight: t('theme.light'), toDark: t('theme.dark') }
+const drawerLabels = {
+	sections: t('nav.sections'),
+	theme: t('theme.label'),
+	cv: t('contact.downloadCv')
+}
 
 const localePrefix = lang === 'es' ? '/es' : ''
 const homeHref = `${localePrefix}/`
@@ -66,7 +69,9 @@ const isBlogArticle =
 		tell()
 		const header = document.querySelector('header')
 		const title = document.querySelector('#presentation h1')
-		if (!header || !title) return
+		if (!header) return
+		clear()
+		if (!title) return
 		seen = new IntersectionObserver(
 			([entry]) => header.toggleAttribute('data-named', !entry.isIntersecting),
 			{ rootMargin: '-80px 0px 0px' }
@@ -74,9 +79,33 @@ const isBlogArticle =
 		seen.observe(title)
 	})
 	window.setInterval(tell, 15_000)
+
+	// on top of the first section the header is only words over the page; once you go down it gets its glass
+	const clear = () =>
+		document
+			.querySelector('header')
+			?.toggleAttribute('data-clear', scrollY < 4 && !!document.getElementById('presentation'))
+	addEventListener('scroll', clear, { passive: true })
+
+	// on a post, how much of the text is behind you
+	const read = () => {
+		const header = document.querySelector('header')
+		const text = document.querySelector<HTMLElement>('[data-reading] .blog-prose')
+		header?.toggleAttribute('data-reading', !!text)
+		if (!header || !text) return
+		// from the text's first line under the header to its last one at the bottom of the window
+		const box = text.getBoundingClientRect()
+		const under = header.offsetHeight
+		const done = (under - box.top) / Math.max(1, box.height - innerHeight + under)
+		header.style.setProperty('--read', String(Math.min(1, Math.max(0, done))))
+	}
+	addEventListener('scroll', read, { passive: true })
+	addEventListener('resize', read, { passive: true })
+	document.addEventListener('astro:page-load', read)
 </script>
 <header
-	class="fixed z-50 flex w-full items-center justify-between bg-surface/75 backdrop-blur-xl dark:bg-surface/50"
+	class="fixed z-50 flex w-full items-center justify-between"
+	data-clear={isHome || undefined}
 >
 	<div class="p-home relative flex h-full w-full items-center justify-between">
 		{
@@ -109,29 +138,59 @@ const isBlogArticle =
 			)
 		}
 
-		<nav class="hidden items-center gap-4 md:flex lg:gap-8">
-			<Text as="span" variant="p3" class="hidden lg:inline">{`<`}</Text>
+		<nav class="hidden items-center gap-4 md:flex lg:gap-6 xl:gap-8">
+			<span class="code hidden xl:inline" aria-hidden="true">&lt;</span>
 			{
 				otherSections.map((section) => (
 					<NavSection client:idle {section} label={navLabels[section]} lang={lang} />
 				))
 			}
 			<LocaleSwitcher alternates={alternates} />
-			<ThemeSwitch client:idle {...themes} />
-			<Text as="span" variant="p3" class="hidden lg:inline">{`/ >`}</Text>
+			<ThemeSwitch />
+			<span class="code hidden xl:inline" aria-hidden="true">/ &gt;</span>
 		</nav>
 		<NavBar client:only />
 		<div class="tap flex items-center md:hidden">
-			<LocaleSwitcher alternates={alternates} other />
-			<ThemeSwitch client:idle {...themes} />
+			<LocaleSwitcher alternates={alternates} />
+			<span class="theme-here"><ThemeSwitch /></span>
 			<Hamburguer client:idle open={t('menu.open')} close={t('menu.close')} />
 		</div>
 	</div>
 </header>
-<Drawer client:idle items={drawerItems} lang={lang} />
+<Drawer client:idle items={drawerItems} labels={drawerLabels} lang={lang} />
 <style define:vars={{ height }}>
 	header {
 		height: var(--height);
+		background: rgb(var(--color-surface) / 0.75);
+		box-shadow: 0 1px 0 rgb(var(--color-text) / 0.1);
+		backdrop-filter: blur(24px);
+		transition:
+			background-color 0.25s,
+			box-shadow 0.25s,
+			backdrop-filter 0.25s;
+	}
+	:global(.dark) header {
+		background: rgb(var(--color-surface) / 0.78);
+	}
+	/* an open menu needs its edge, even at the top */
+	/* on a post the line under the header is how far you have read */
+	header[data-reading]::after {
+		position: absolute;
+		inset: auto 0 -1px;
+		height: 2px;
+		background: rgb(var(--mood));
+		content: '';
+		scale: var(--read, 0) 1;
+		transform-origin: left;
+	}
+	header[data-clear]:not([data-menu]) {
+		background: transparent;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+	.code {
+		color: rgb(var(--color-text-soft));
+		font-size: 1.125rem;
 	}
 	@media (max-width: 767px) {
 		header {
@@ -140,9 +199,17 @@ const isBlogArticle =
 	}
 	/* every control is as big as a fingertip */
 	.tap {
+		gap: 0.25rem;
 		margin-right: -0.6rem;
 	}
-	.tap :global(:is(button, a)) {
+	/* on the narrowest phones the theme goes into the menu, so the name keeps its line */
+	@media (max-width: 354px) {
+		.theme-here {
+			display: none;
+		}
+	}
+	.tap > :global(button),
+	.theme-here > :global(button) {
 		display: grid;
 		min-width: 2.75rem;
 		min-height: 2.75rem;
@@ -171,8 +238,10 @@ const isBlogArticle =
 		transition: opacity 0.25s;
 		white-space: nowrap;
 	}
+	/* invisible, it would still sit on top of the name and take its clicks */
 	header[data-named] .place {
 		opacity: 0;
+		pointer-events: none;
 	}
 	/* the keyboard still reaches the name, and then it shows */
 	header:not([data-named]) .place + .full:not(:focus-within) {
@@ -182,8 +251,23 @@ const isBlogArticle =
 	header:not([data-named]) .place:has(+ .full:focus-within) {
 		opacity: 0;
 	}
+	/* the name takes you up, and says so once you are down */
+	.full :global(a::after) {
+		display: inline-block;
+		margin-left: 0.35em;
+		content: '↑';
+		opacity: 0;
+		transition:
+			opacity 0.2s,
+			translate 0.2s;
+		translate: 0 0.3em;
+	}
+	header[data-named] .full :global(a:is(:hover, :focus-visible)::after) {
+		opacity: 1;
+		translate: 0;
+	}
 	/* the blur is redone with every frame behind it: too much for a modest device */
-	:global([data-modest]) header {
+	:global([data-modest]) header:not([data-clear]) {
 		background: rgb(var(--color-surface) / 0.94);
 		backdrop-filter: none;
 	}

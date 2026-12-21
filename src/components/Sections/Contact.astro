@@ -1,8 +1,9 @@
 ---
+import Section from '@components/Section.astro'
 // cspell:ignore baltazardevv
 import ActionLink from '@components/ActionLink.astro'
 import Fit from '@components/Fit.astro'
-import Icon from '@components/Icon.astro'
+import Icon from '@components/Icon/Icon.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 import type { ComponentProps } from 'astro/types'
 
@@ -22,7 +23,7 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 ]
 ---
 
-<section id="contact" class="landing-section" data-field="0.5" data-mood="medano" data-shore>
+<Section id="contact" field={0.5} mood="medano" data-shore>
 	<div class="call p-home">
 		<div class="row">
 			<h2 class="home-title"><Fit long={t('contact.title')} short={t('contact.title.short')} /></h2>
@@ -30,7 +31,7 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 				<span><span data-clock></span> {t('contact.time')}</span>
 				<ActionLink href={`https://diorama.medanolabs.com/?lang=${lang}`}>
 					{t('contact.coast')}
-					<Icon name="arrow" />
+					<Icon name="arrow-up-right" />
 				</ActionLink>
 			</div>
 		</div>
@@ -69,7 +70,7 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 		</style>
 	</noscript>
 	<div class="view" aria-hidden="true"><canvas data-scene></canvas></div>
-</section>
+</Section>
 
 <script>
 	import { startShore } from '@components/Shore/shore'

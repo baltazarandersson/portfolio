@@ -1,7 +1,9 @@
 ---
+import Section from '@components/Section.astro'
+import type { Mood } from '@components/Field/moods'
 import ActionLink from '@components/ActionLink.astro'
 import Fit from '@components/Fit.astro'
-import Icon from '@components/Icon.astro'
+import Icon from '@components/Icon/Icon.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 import { getProjects } from '@services/projects'
 import { getImage } from 'astro:assets'
@@ -20,13 +22,7 @@ const [first] = products
 const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8 -6').join('')}`
 ---
 
-<section
-	id="presentation"
-	class="landing-section p-home hero"
-	data-field="0.8"
-	data-mood={first.id}
->
-	<canvas data-ambient="left" aria-hidden="true"></canvas>
+<Section id="presentation" class="p-home hero" field={0.8} mood={first.id as Mood} letters="left">
 	<div class="words">
 		<div class="about">
 			<h1>
@@ -61,7 +57,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 				<img src={first.image} alt="" width="1120" height="700" fetchpriority="high" />
 				<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 				<canvas hidden aria-hidden="true"></canvas>
-				<span class="open">{t('projects.visit')} <Icon name="arrow" /></span>
+				<span class="open">{t('projects.visit')} <Icon name="arrow-up-right" /></span>
 			</a>
 			<div class="controls">
 				<div class="picker" role="group" aria-label={t('presentation.pick')}>
@@ -99,7 +95,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			</div>
 		</div>
 	</div>
-</section>
+</Section>
 
 <script>
 	import { IN_VIEW, startClips } from '@components/Field/clips'

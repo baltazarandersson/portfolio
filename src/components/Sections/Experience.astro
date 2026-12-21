@@ -1,4 +1,5 @@
 ---
+import Section from '@components/Section.astro'
 import Fit from '@components/Fit.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 import path, { PARTS } from 'src/mocks/path'
@@ -23,8 +24,7 @@ const fill = `--fill: url("data:image/svg+xml,${encodeURIComponent(sheet).replac
 const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title`) }))
 ---
 
-<section id="experience" class="landing-section p-home" data-field="0.5">
-	<canvas data-ambient="ends" aria-hidden="true"></canvas>
+<Section id="experience" class="p-home" field={0.5} letters="ends">
 	<div class="story" style={fill}>
 		<div class="intro">
 			<h2 class="home-title">{t('experience.title')}</h2>
@@ -109,7 +109,7 @@ const layers = PARTS.map((part) => ({ ...part, title: t(`scope.${part.key}.title
 			</div>
 		</div>
 	</div>
-</section>
+</Section>
 
 <script>
 	import { reducedMotion } from '@components/Field/glyphs'

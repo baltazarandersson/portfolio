@@ -1,6 +1,6 @@
 <script>
 	import { onMount } from 'svelte'
-	import LinkedInIcon from '../Icons/LinkedInIcon.svelte'
+	import Icon from '../Icon/Icon.svelte'
 
 	export let url = ''
 	export let title = ''
@@ -49,46 +49,27 @@
 	}
 </script>
 
-<div class="-my-3 flex items-center [&_svg]:h-[18px] [&_svg]:w-[18px]">
+<div class="-my-3 flex items-center">
 	<a
 		href={linkedInUrl}
 		target="_blank"
 		rel="noopener noreferrer"
 		aria-label={t.linkedin}
-		class="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-primary"
+		class="inline-flex min-h-11 min-w-11 items-center justify-center transition hover:text-mood-ink"
 	>
-		<LinkedInIcon />
+		<Icon name="linkedin" />
 	</a>
 	<button
 		type="button"
 		on:click={handleShare}
 		aria-label={canNativeShare ? t.share : copied ? t.copied : t.copy}
-		class="-mr-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 transition hover:text-primary"
+		class="-mr-3 inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 transition hover:text-mood-ink"
 	>
 		{#if copied}
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg
-			>
+			<Icon name="check" />
 			<span>{t.copied}</span>
 		{:else}
-			<svg
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-				><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path
-					d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
-				/></svg
-			>
+			<Icon name="link" />
 		{/if}
 	</button>
 </div>

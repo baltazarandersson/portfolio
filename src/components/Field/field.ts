@@ -3,6 +3,7 @@
 // cspell:ignore fract highp cbrt
 import { createPainter, reducedMotion } from './glyphs'
 import { isModest } from './pace'
+import type { Mood } from './moods'
 
 const FRAGMENT = `precision highp float;
 uniform vec2 uRes; uniform float uTime, uShift, uAmp; uniform vec3 uBg, uA, uB, uC;
@@ -27,9 +28,9 @@ void main(){
 }`
 
 type Rgb = [number, number, number]
-type Mood = { dark: [Rgb, Rgb, Rgb]; light: [Rgb, Rgb, Rgb] }
+type Palette = { dark: [Rgb, Rgb, Rgb]; light: [Rgb, Rgb, Rgb] }
 
-const MOODS: Record<string, Mood> = {
+const MOODS: Record<Mood, Palette> = {
 	base: {
 		dark: [
 			[222, 112, 52],
@@ -138,9 +139,12 @@ export async function startField(canvas: HTMLCanvasElement) {
 			const middle = tall / 2
 			const away = Math.max(box.top - middle, middle - box.bottom, 0) / tall
 			const weight = Math.exp(-away * away * 14)
-			const name = el.dataset.mood ?? 'base'
+			const name = (el.dataset.mood ?? 'base') as Mood
+			// a part can also stand between two moods: `data-blend` from 0 (its mood) to 1 (`data-blend-to`)
+			const other = MOODS[(el.dataset.blendTo ?? name) as Mood][light ? 'light' : 'dark'].flat()
+			const blend = Number(el.dataset.blend ?? 0)
 			MOODS[name][light ? 'light' : 'dark'].flat().forEach((value, i) => {
-				goal[i] += toRoot(value) * weight
+				goal[i] += toRoot(value + (other[i] - value) * blend) * weight
 			})
 			strength += Number(el.dataset.field) * weight
 			total += weight

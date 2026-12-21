@@ -20,31 +20,22 @@ const { items, ariaLabel = t('post.tocAria'), class: className = '' } = Astro.pr
 
 {
 	items.length > 0 && (
-		<nav
-			aria-label={ariaLabel}
-			data-blog-toc
-			class:list={[
-				'rounded-2xl border border-border bg-surface-elevated/60 p-5 backdrop-blur-md dark:border-indigo-50/10 dark:bg-zinc-950/40',
-				className
-			]}
-		>
-			<p class="text-xs font-bold uppercase tracking-[0.2em] text-muted dark:text-zinc-400">
-				{t('post.tocTitle')}
-			</p>
-			<div class="relative mt-5 border-l border-border dark:border-zinc-800">
+		<nav aria-label={ariaLabel} data-blog-toc class:list={[className]}>
+			<p class="font-title text-sm font-bold text-soft">{t('post.tocTitle')}</p>
+			<div class="relative mt-4 border-l border-foreground/15">
 				<span
 					data-toc-indicator
 					aria-hidden="true"
 					style="opacity: 0"
-					class="pointer-events-none absolute -left-px top-0 h-0 w-0.5 rounded-full bg-primary transition-[transform,height,opacity] duration-200 ease-out motion-reduce:transition-none"
+					class="pointer-events-none absolute -left-px top-0 h-0 w-[3px] rounded-full bg-mood transition-[transform,height,opacity] duration-200 ease-out motion-reduce:transition-none"
 				/>
-				<ol class="space-y-3 pl-5">
+				<ol class="space-y-2 pl-4">
 					{items.map((item) => (
 						<li class:list={[item.depth === 3 ? 'pl-4' : '']}>
 							<ActionLink
 								href={`#${item.id}`}
 								data-toc-link={item.id}
-								class="block text-sm leading-6 text-foreground transition hover:text-primary dark:text-zinc-300"
+								class="block py-1 text-sm leading-6 text-soft transition hover:text-mood-ink aria-[current=location]:text-mood-ink"
 							>
 								{item.label}
 							</ActionLink>
@@ -103,9 +94,6 @@ const { items, ariaLabel = t('post.tocAria'), class: className = '' } = Astro.pr
 			if (changed) {
 				for (const target of targets) {
 					const isActive = target.link === link
-					target.link.classList.toggle('text-primary', isActive)
-					target.link.classList.toggle('text-foreground', !isActive)
-					target.link.classList.toggle('dark:text-zinc-300', !isActive)
 					if (isActive) target.link.setAttribute('aria-current', 'location')
 					else target.link.removeAttribute('aria-current')
 				}
@@ -117,8 +105,11 @@ const { items, ariaLabel = t('post.tocAria'), class: className = '' } = Astro.pr
 		function resolveActiveLink() {
 			// Near the page bottom the trailing headings can't reach the top band,
 			// so pin the last item once the viewport hits the document end.
-			const reachedBottom =
-				window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
+			// once the end of the text is in view, the last heading is the one being read
+			const text = document.querySelector('.blog-prose')
+			const reachedBottom = text
+				? text.getBoundingClientRect().bottom <= window.innerHeight
+				: window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
 			if (reachedBottom) return targets[targets.length - 1].link
 
 			// Slightly below the heading's scroll-margin-top (7rem) so a clicked

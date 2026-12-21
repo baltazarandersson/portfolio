@@ -20,7 +20,7 @@ float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ha
 
 /** One pixel per letter: how strong it is, which one, how big and how full its cell. */
 const PLACE = `precision highp float;
-uniform vec2 uLayer; uniform float uTop, uRow, uBorn, uMarks, uEnds, uLeft, uGust; uniform vec3 uTrail[${TRAIL}]; uniform sampler2D uFree;
+uniform vec2 uLayer, uSpan, uFade; uniform float uOff, uTop, uRow, uBorn, uMarks, uEnds, uLeft, uGust; uniform vec3 uTrail[${TRAIL}]; uniform sampler2D uFree;
 const float CELL=${CELL}.;
 ${NOISE}
 float land(vec2 m){vec2 p=m*vec2(.0026,.0034);return noise(p)*.65+noise(p*2.3+5.)*.35;}
@@ -28,12 +28,14 @@ void main(){
   vec2 cell=floor(gl_FragCoord.xy)+vec2(0.,uRow), at=(cell+.5)*CELL, m=at+vec2(0.,uTop);
   cell.y+=floor(uTop/CELL);
   float h=hash(cell), free=texture2D(uFree,clamp(at/uLayer,0.,1.)).r;
+  // where the letter stands in its whole section: a long section is drawn in several tiles
+  vec2 sec=at+vec2(0.,uOff);
   // fuller towards the sides and the corners of a section
-  vec2 q=min(at,uLayer-at);
-  float rim=1.-smoothstep(0.,max(140.,uLayer.x*.16),q.x);
+  vec2 q=min(sec,uSpan-sec);
+  float rim=1.-smoothstep(0.,max(140.,uSpan.x*.16),q.x);
   rim=rim*.17+(1.-smoothstep(0.,260.,q.y))*(.02+rim*.16);
   // where the words stand to the left, the ground also comes up around them
-  vec2 low=(at/uLayer-vec2(.1,1.02))/vec2(.3,.2), top=(at/uLayer-vec2(.2,.1))/vec2(.17,.14);
+  vec2 low=(sec/uSpan-vec2(.1,1.02))/vec2(.3,.2), top=(sec/uSpan-vec2(.2,.1))/vec2(.17,.14);
   rim+=uLeft*(.27*exp(-dot(low,low))+.17*exp(-dot(top,top)));
   float high=land(m)+rim;
   // the ground is a relief: which way it climbs decides how it takes the light
@@ -45,7 +47,9 @@ void main(){
     if(w>warm){warm=w;facing=dot(climb,normalize(m-uTrail[i].xy+.01));}
   }
   // they run out before a section that is better without them
-  float ends=mix(1.,smoothstep(6.,190.,uLayer.y-at.y),uEnds);
+  float ends=mix(1.,smoothstep(6.,190.,uSpan.y-sec.y),uEnds);
+  // and they thin out towards an edge that meets a part without letters, so they never stop at a line
+  ends*=mix(1.,smoothstep(6.,160.,sec.y),uFade.x)*mix(1.,smoothstep(6.,160.,uSpan.y-sec.y),uFade.y);
   float base=smoothstep(.36,.82,high)*free*ends;
   // under the pointer the ground swells, and the outline opens a little
   float risen=high+warm*.13, t=smoothstep(.36,.82,risen)*free*ends;
@@ -63,7 +67,7 @@ void main(){
   float level=.36+.48*floor_+.42*lip+.34*lit;
   level+=gust*(.3+.5*lip+.9*max(lit,0.))+warm*(.35+.7*lip+1.5*max(facing,0.));
   // quieter beside the staircase, with no step from the section before
-  level*=1.-.3*uEnds*smoothstep(0.,260.,at.y);
+  level*=1.-.3*uEnds*smoothstep(0.,260.,sec.y);
   float mark=floor(clamp(base*.85+(h-.5)*.42,0.,.999)*uMarks);
   float size=.78+.27*floor_+.1*warm+.07*gust;
   gl_FragColor=vec4(clamp(level,.08,2.)*.5*smoothstep(0.,.3,t),(mark+.5)/uMarks,size*.75,tint*clamp(level,.3,1.2)*.5);
@@ -109,7 +113,8 @@ function freeSpace(layer: HTMLCanvasElement) {
 			}
 	}
 	const section = layer.parentElement!
-	const sections = [...document.querySelectorAll('main > section')]
+	// the same parts the background follows, on the home or anywhere else
+	const sections = [...document.querySelectorAll('[data-field]')]
 	const place = sections.indexOf(section)
 	const range = document.createRange()
 	/** `up` moves what is measured: the menu is fixed, and counts where it lies at the top of the page. */
@@ -139,10 +144,34 @@ function freeSpace(layer: HTMLCanvasElement) {
 }
 
 const FRAME_MS = 1000 / 15
+/** the tallest a canvas gets: a long section is covered by several, and only those near the window keep a bitmap */
+const TILE = 1200
+
+/** Splits the canvas of a long section into tiles that share its section; returns them all. */
+function tile(canvas: HTMLCanvasElement) {
+	const section = canvas.parentElement!
+	section.querySelectorAll(':scope > canvas[data-tile]').forEach((old) => old.remove())
+	const count = Math.max(1, Math.ceil(section.clientHeight / TILE))
+	const tiles = [canvas]
+	for (let i = 1; i < count; i++) {
+		const copy = canvas.cloneNode() as HTMLCanvasElement
+		copy.dataset.tile = ''
+		tiles[i - 1].after(copy)
+		tiles.push(copy)
+	}
+	// in shares of the section, so they keep covering it when its height changes later
+	tiles.forEach((one, i) => {
+		one.style.top = count > 1 ? `${(i * 100) / count}%` : ''
+		one.style.height = count > 1 ? `${100 / count}%` : ''
+	})
+	return tiles
+}
 
 /** Draws every `[data-ambient]` canvas in view; returns what stops it. */
 export function startAmbient() {
-	const layers = [...document.querySelectorAll<HTMLCanvasElement>('[data-ambient]')]
+	const layers = [
+		...document.querySelectorAll<HTMLCanvasElement>('canvas[data-ambient]:not([data-tile])')
+	].flatMap(tile)
 	if (!layers.length) return () => {}
 	const board = document.createElement('canvas')
 	const gl = board.getContext('webgl', { antialias: false, premultipliedAlpha: true })
@@ -215,11 +244,16 @@ export function startAmbient() {
 			gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, cells, 0)
 		}
 		placer.use()
+		const whole = layer.parentElement!.getBoundingClientRect()
 		placer.set('uLayer', w, h)
+		placer.set('uSpan', whole.width, whole.height)
+		placer.set('uOff', box.top - whole.top)
 		placer.set('uTop', box.top + window.scrollY)
 		placer.set('uRow', start / CELL)
 		placer.set('uEnds', layer.dataset.ambient === 'ends' ? 1 : 0)
 		placer.set('uLeft', layer.dataset.ambient === 'left' ? 1 : 0)
+		const fade = layer.dataset.fade ?? ''
+		placer.set('uFade', /top|both/.test(fade) ? 1 : 0, /bottom|both/.test(fade) ? 1 : 0)
 		placer.set('uMarks', GLYPHS.length)
 		placer.set('uBorn', still ? 1 : Math.min(1, (now - born) / 1600))
 		placer.set('uGust', gust)
@@ -340,21 +374,29 @@ export function startAmbient() {
 		trail[next] = { x: event.pageX, y: event.pageY, heat: trail[next].heat }
 		wake()
 	}
-	const sight = new IntersectionObserver((entries) => {
-		for (const { isIntersecting, target } of entries) {
-			if (isIntersecting) seen.add(target as HTMLCanvasElement)
-			else {
-				seen.delete(target as HTMLCanvasElement)
-				done.delete(target as HTMLCanvasElement)
+	const sight = new IntersectionObserver(
+		(entries) => {
+			for (const { isIntersecting, target } of entries) {
+				if (isIntersecting) seen.add(target as HTMLCanvasElement)
+				else {
+					const layer = target as HTMLCanvasElement
+					seen.delete(layer)
+					done.delete(layer)
+					// away from the window a tile gives its bitmap back; it is drawn again when it comes near
+					layer.width = layer.height = 0
+				}
 			}
-		}
-		wake()
-	})
+			wake()
+		},
+		{ rootMargin: '50% 0px' }
+	)
 	let settle = 0
-	const size = new ResizeObserver(() => {
+	/** Measures the free space again a moment later; also when a page says its words moved (`ambient:measure`). */
+	const remeasure = () => {
 		window.clearTimeout(settle)
 		settle = window.setTimeout(survey, 60)
-	})
+	}
+	const size = new ResizeObserver(remeasure)
 	const mood = new MutationObserver(() => {
 		readTone()
 		// the ink is not the same on light and on dark
@@ -380,7 +422,9 @@ export function startAmbient() {
 			sight.observe(layer)
 		})
 	})
-	mood.observe(root, { attributes: true, attributeFilter: ['class', 'data-mood'] })
+	// `style`: a page may set the accent on the root by hand, as the showcase does
+	mood.observe(root, { attributes: true, attributeFilter: ['class', 'data-mood', 'style'] })
+	document.addEventListener('ambient:measure', remeasure)
 	document.addEventListener('visibilitychange', wake)
 	window.addEventListener('scroll', wake, { passive: true })
 	if (!still) window.addEventListener('pointermove', follow, { passive: true })
@@ -391,6 +435,7 @@ export function startAmbient() {
 		document.removeEventListener('visibilitychange', wake)
 		window.removeEventListener('scroll', wake)
 		window.removeEventListener('pointermove', follow)
+		document.removeEventListener('ambient:measure', remeasure)
 		size.disconnect()
 		window.clearTimeout(settle)
 		window.clearTimeout(calm)

@@ -10,6 +10,10 @@ module.exports = {
 				focus: 'rgb(var(--color-focus) / <alpha-value>)',
 				foreground: 'rgb(var(--color-text) / <alpha-value>)',
 				muted: 'rgb(var(--color-text-muted) / <alpha-value>)',
+				soft: 'rgb(var(--color-text-soft) / <alpha-value>)',
+				/* the accent of what is on screen: a fill, and its legible ink */
+				mood: 'rgb(var(--mood) / <alpha-value>)',
+				'mood-ink': 'rgb(var(--mood-ink) / <alpha-value>)',
 				border: 'rgb(var(--color-border) / <alpha-value>)',
 				surface: {
 					DEFAULT: 'rgb(var(--color-surface) / <alpha-value>)',

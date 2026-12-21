@@ -8,15 +8,16 @@ const { as = 'div', class: className = '' } = Astro.props as Props
 const Component = as
 ---
 
-<Component class:list={['blog-prose py-8 sm:py-10 lg:py-12', className]}>
+<Component class:list={['blog-prose', className]}>
 	<slot />
 </Component>
 
 <style is:global>
 	.blog-prose {
 		color: rgb(var(--color-text));
+		min-width: 0;
 		font-size: 1rem;
-		line-height: 1.85;
+		line-height: 1.7;
 	}
 
 	.blog-prose > :first-child {
@@ -29,35 +30,27 @@ const Component = as
 		}
 	}
 
-	.dark .blog-prose {
-		color: rgb(212 212 216);
-	}
-
 	.blog-prose :where(h2, h3, h4, h5, h6) {
 		color: rgb(var(--color-text));
-		font-family: 'Oxanium', ui-sans-serif, sans-serif;
+		font-family: var(--title);
 		font-weight: 700;
 		letter-spacing: -0.01em;
 		line-height: 1.15;
 		margin-block: 2.15em 0.8em;
-		/* Clear the fixed header (80px) plus breathing room on anchor scroll. */
-		scroll-margin-top: 7rem;
-	}
-
-	.dark .blog-prose :where(h2, h3, h4, h5, h6) {
-		color: rgb(244 244 245);
+		/* clear the fixed header, with some air */
+		scroll-margin-top: calc(var(--header) + 2rem);
 	}
 
 	.blog-prose h2 {
-		font-size: clamp(2rem, 5vw, 3rem);
+		font-size: clamp(1.625rem, 3vw, 2.25rem);
 	}
 
 	.blog-prose h3 {
-		font-size: clamp(1.5rem, 3vw, 2.25rem);
+		font-size: clamp(1.3rem, 2.2vw, 1.6rem);
 	}
 
 	.blog-prose h4 {
-		font-size: clamp(1.25rem, 2vw, 1.65rem);
+		font-size: clamp(1.15rem, 1.8vw, 1.35rem);
 	}
 
 	.blog-prose :where(h5, h6) {
@@ -74,21 +67,22 @@ const Component = as
 		}
 	}
 
-	.blog-prose :where(p, li) {
-		max-width: 68ch;
+	/* everything at the width of the text, pictures included: a long post stays a reasonable scroll */
+	.blog-prose > * {
+		max-width: 44rem;
 	}
 
 	.blog-prose a {
 		border-radius: 0.125rem;
-		color: rgb(var(--color-primary));
-		text-decoration-color: rgb(var(--color-primary) / 0.35);
+		color: rgb(var(--mood-ink));
+		text-decoration-color: rgb(var(--mood-ink) / 0.35);
 		text-decoration-line: underline;
 		text-underline-offset: 0.25em;
 		transition: text-decoration-color 150ms ease;
 	}
 
 	.blog-prose a:hover {
-		text-decoration-color: rgb(var(--color-primary));
+		text-decoration-color: rgb(var(--mood-ink));
 	}
 
 	.blog-prose a:focus-visible {
@@ -117,8 +111,8 @@ const Component = as
 	}
 
 	.blog-prose blockquote {
-		border-inline-start: 3px solid rgb(var(--color-primary) / 0.75);
-		color: rgb(var(--color-text-muted));
+		border-inline-start: 3px solid rgb(var(--mood) / 0.75);
+		color: rgb(var(--color-text-soft));
 		font-size: 1.05rem;
 		font-style: italic;
 		padding: 0.35rem 0 0.35rem 1.25rem;
@@ -130,26 +124,17 @@ const Component = as
 		}
 	}
 
-	.dark .blog-prose blockquote {
-		color: rgb(212 212 216);
-	}
-
 	.blog-prose :not(pre) > code {
 		background: rgb(var(--color-surface-muted) / 0.75);
 		border: 1px solid rgb(var(--color-border));
 		border-radius: 0.3rem;
-		color: rgb(var(--color-primary));
+		color: rgb(var(--mood-ink));
 		font-size: 0.9em;
 		padding: 0.12em 0.35em;
 	}
 
-	.dark .blog-prose :not(pre) > code {
-		background: rgb(39 39 42 / 0.85);
-		border-color: rgb(63 63 70);
-		color: rgb(199 210 254);
-	}
-
 	.blog-prose pre {
+		/* code stays on a dark board in both themes */
 		background: rgb(24 24 27);
 		border: 1px solid rgb(63 63 70);
 		border-radius: 0.75rem;
@@ -176,14 +161,9 @@ const Component = as
 	.blog-prose img {
 		border: 1px solid rgb(var(--color-border));
 		border-radius: 0.85rem;
-		box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+		box-shadow: 0 10px 30px rgb(0 0 0 / 0.14);
 		display: block;
 		max-width: 100%;
-	}
-
-	.dark .blog-prose img {
-		border-color: rgb(63 63 70);
-		box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
 	}
 
 	.blog-prose figure {
@@ -196,15 +176,11 @@ const Component = as
 	}
 
 	.blog-prose figcaption {
-		color: rgb(var(--color-text-muted));
+		color: rgb(var(--color-text-soft));
 		font-size: 0.875rem;
 		line-height: 1.5;
 		margin-block-start: 0.65rem;
 		text-align: center;
-	}
-
-	.dark .blog-prose figcaption {
-		color: rgb(161 161 170);
 	}
 
 	/* Paired desktop + mobile screenshots of the same screen. */
@@ -253,10 +229,6 @@ const Component = as
 		}
 	}
 
-	.dark .blog-prose hr {
-		border-top-color: rgb(63 63 70);
-	}
-
 	.blog-prose table {
 		border-collapse: collapse;
 		display: block;
@@ -273,18 +245,9 @@ const Component = as
 		vertical-align: top;
 	}
 
-	.dark .blog-prose th,
-	.dark .blog-prose td {
-		border-color: rgb(63 63 70);
-	}
-
 	.blog-prose th {
 		background: rgb(var(--color-surface-muted) / 0.75);
 		font-family: inherit;
 		font-weight: 700;
-	}
-
-	.dark .blog-prose th {
-		background: rgb(39 39 42 / 0.85);
 	}
 </style>

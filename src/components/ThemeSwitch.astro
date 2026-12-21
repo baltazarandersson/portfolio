@@ -1,0 +1,104 @@
+---
+// The theme follows the system until someone picks one. The drawing is the theme to come: a sun at night, a moon by day.
+// It is drawn for both and the page shows the right one, so it is never wrong before the scripts arrive.
+import { getLang, useTranslations } from '@i18n/utils'
+
+const t = useTranslations(getLang(Astro.currentLocale))
+// two of these live on the page (header and phone bar): each needs a mask of its own
+const mask = `theme-bite-${Math.random().toString(36).slice(2, 8)}`
+---
+
+<button type="button" class="theme" aria-label={t('theme.label')} data-theme-switch>
+	<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+		<mask id={mask}>
+			<rect width="24" height="24" fill="#fff"></rect>
+			<circle class="bite" cx="12" cy="12" r="7.2" fill="#000"></circle>
+		</mask>
+		<circle class="core" cx="12" cy="12" r="8" fill="currentColor" mask={`url(#${mask})`}></circle>
+		<g class="rays" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+			<path
+				d="M12 1.8v2.4M12 19.8v2.4M1.8 12h2.4M19.8 12h2.4M4.8 4.8l1.7 1.7M17.5 17.5l1.7 1.7M4.8 19.2l1.7-1.7M17.5 6.5l1.7-1.7"
+			></path>
+		</g>
+	</svg>
+</button>
+
+<script>
+	import { reducedMotion } from '@components/Field/glyphs'
+
+	const root = document.documentElement
+	const tell = () => {
+		const dark = root.classList.contains('dark')
+		document
+			.querySelectorAll('[data-theme-switch]')
+			.forEach((button) => button.setAttribute('aria-pressed', String(dark)))
+	}
+	const toggle = () => {
+		const dark = !root.classList.contains('dark')
+		localStorage.setItem('theme', dark ? 'dark' : 'light')
+		root.classList.toggle('dark', dark)
+		tell()
+	}
+	// one click changes the whole page at once, softly: no part of it lags behind the others
+	document.addEventListener('click', (event) => {
+		if (!(event.target as Element).closest?.('[data-theme-switch]')) return
+		if (reducedMotion() || !document.startViewTransition) return toggle()
+		root.dataset.theming = ''
+		const change = document.startViewTransition(toggle)
+		void change.finished.finally(() => delete root.dataset.theming)
+	})
+	document.addEventListener('astro:page-load', tell)
+	tell()
+</script>
+
+<style>
+	.theme {
+		display: grid;
+		place-items: center;
+		border-radius: 999px;
+	}
+	svg {
+		overflow: visible;
+	}
+	.core,
+	.bite,
+	.rays {
+		transform-box: view-box;
+		transform-origin: 12px 12px;
+		transition:
+			transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1),
+			opacity 0.3s;
+	}
+	/* the moon, by day */
+	.core {
+		transform: scale(0.95);
+	}
+	.bite {
+		transform: translate(4.6px, -3.6px);
+	}
+	.rays {
+		opacity: 0;
+		transform: rotate(-60deg) scale(0.5);
+	}
+	/* the sun, at night */
+	:global(.dark) .core {
+		transform: scale(0.56);
+	}
+	:global(.dark) .bite {
+		transform: translate(13px, -13px);
+	}
+	:global(.dark) .rays {
+		opacity: 1;
+		transform: none;
+	}
+	:global(.dark) .theme:hover .rays {
+		transform: rotate(20deg);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.core,
+		.bite,
+		.rays {
+			transition: none;
+		}
+	}
+</style>

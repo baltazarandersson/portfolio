@@ -4,6 +4,42 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-12-20
+
+The rest of the site catches up with the home.
+
+### Added
+
+- **One way to build a page**: a `Section` part on the shared background, with its
+  strength, its colors and letters in its empty space. The home, the blog, posts and
+  the 404 are made of it.
+- **The blog in the home's style**: the latest post leads with its picture, which forms
+  out of letters, and the rest follow as an archive by year with a small picture each.
+  A post reads as one column: the title, its picture and the start of the text share the
+  first screen, the contents ride beside it, and the line under the header fills as you read. A post can wear a product's colors.
+- **A header that gets out of the way**: only words at the top of the home, glass and a
+  thin line once you scroll, an EN | ES capsule that keeps your place, a theme switch
+  that turns from sun to moon and follows the system until you pick, and a new phone menu.
+- The changelog post became a permanent record, newest version first.
+- **One icon set** on a shared grid and stroke, for Astro and Svelte alike.
+- **An ASCII lab** at `/lab/ascii/`, hidden from search: a word, the mix between two
+  colors, the glow and the kind of letters, to record clips of the background.
+
+### Changed
+
+- Letters with depth and light, and a softer way into the coast.
+- The slideshow swaps picture, colors and film in one frame; the staircase fills up as
+  one; every section takes at least a screen on phones.
+- Colors in the blog come from the tokens, not from fixed palette classes; the focus ring
+  is the same everywhere.
+- A tall section draws its letters in tiles and frees the ones away from the window, so
+  long pages have letters all the way down.
+
+### Fixed
+
+- Dates of posts showed the day before in time zones behind UTC.
+- The name in the header could not be clicked after scrolling.
+
 ## [3.0.0] - 2026-12-20
 
 A new home, built around the products.

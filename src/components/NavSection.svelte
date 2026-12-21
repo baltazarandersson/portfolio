@@ -19,7 +19,7 @@
 	on:click={closeDrawer}
 	{href}
 	aria-current={isActive ? 'location' : undefined}
-	class={`whitespace-nowrap rounded-sm text-base lg:text-lg decoration-transparent transition hover:text-orange-500 hover:decoration-inherit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface dark:hover:text-orange-400 dark:focus-visible:ring-orange-400 dark:focus-visible:ring-offset-zinc-900 ${
+	class={`whitespace-nowrap rounded-sm text-base lg:text-lg decoration-transparent transition hover:text-[rgb(var(--mood-ink))] hover:decoration-inherit ${
 		isActive ? 'lit' : 'underline'
 	}`}
 	id={getNavSectionId(section)}

@@ -1,6 +1,7 @@
 ---
+import Section from '@components/Section.astro'
 import ActionLink from '@components/ActionLink.astro'
-import Icon from '@components/Icon.astro'
+import Icon from '@components/Icon/Icon.astro'
 import TechnologiesList from '@components/TechnologiesList/index.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 import { getProjects } from '@services/projects'
@@ -11,8 +12,7 @@ const t = useTranslations(lang)
 const projects = await getProjects(lang)
 ---
 
-<section id="projects" class="landing-section p-home" data-field="0.5">
-	<canvas data-ambient aria-hidden="true"></canvas>
+<Section id="projects" class="p-home" field={0.5} letters>
 	<h2 class="home-title">{t('projects.title')}</h2>
 	<div class="list">
 		{
@@ -43,7 +43,7 @@ const projects = await getProjects(lang)
 							<div class="links">
 								<ActionLink href={deploy} ariaLabel={`${t('projects.visit')}: ${title}`}>
 									{t('projects.visit')}
-									<Icon name="arrow" />
+									<Icon name="arrow-up-right" />
 								</ActionLink>
 								{repository && (
 									<ActionLink href={repository} ariaLabel={`${t('projects.code')}: ${title}`}>
@@ -61,7 +61,7 @@ const projects = await getProjects(lang)
 			)
 		}
 	</div>
-</section>
+</Section>
 
 <style>
 	/* the three at once, in one screen */

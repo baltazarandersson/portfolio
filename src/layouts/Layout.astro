@@ -72,15 +72,17 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		<meta name="twitter:description" content={description} />
 		<meta name="twitter:image" content={imageUrl} />
 		<script is:inline>
-			// Apply the stored theme before paint, on first load and after every
-			// view-transition swap (ClientRouter resets <html> to its static class).
+			// Apply the theme before paint, on first load and after every view-transition swap
+			// (ClientRouter resets <html> to its static class). Until someone picks one, the system's.
+			const light = matchMedia('(prefers-color-scheme: light)')
 			const applyStoredTheme = () => {
 				const stored = localStorage.getItem('theme')
-				const theme = stored === 'light' || stored === 'dark' ? stored : 'dark'
+				const theme =
+					stored === 'light' || stored === 'dark' ? stored : light.matches ? 'light' : 'dark'
 				document.documentElement.classList.toggle('dark', theme === 'dark')
-				if (!stored) localStorage.setItem('theme', theme)
 			}
 			applyStoredTheme()
+			light.addEventListener('change', applyStoredTheme)
 			document.addEventListener('astro:after-swap', applyStoredTheme)
 		</script>
 		<ClientRouter />
@@ -260,6 +262,8 @@ const hreflangs: { hreflang: string; href: string }[] = [
 	:root {
 		--header: 5rem;
 		--screen: calc(100lvh - var(--header));
+		/* where the first words of a page start: the same air under the header everywhere */
+		--below-header: calc(var(--header) + clamp(2.5rem, 6svh, 4rem));
 	}
 	@media (max-width: 767px) {
 		:root {
@@ -275,6 +279,13 @@ const hreflangs: { hreflang: string; href: string }[] = [
 
 	:root[class='dark'] {
 		color-scheme: dark;
+	}
+
+	/* a change of theme is one short fade of the whole page */
+	:root[data-theming]::view-transition-old(root),
+	:root[data-theming]::view-transition-new(root) {
+		animation-duration: 0.3s;
+		animation-timing-function: ease;
 	}
 
 	html {

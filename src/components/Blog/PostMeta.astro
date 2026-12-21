@@ -1,5 +1,4 @@
 ---
-import Text from '../Text.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 
 type DateValue = Date | string
@@ -20,7 +19,9 @@ const t = useTranslations(lang)
 const dateFormatter = new Intl.DateTimeFormat(lang, {
 	month: 'short',
 	day: 'numeric',
-	year: 'numeric'
+	year: 'numeric',
+	// the dates of the frontmatter are days, not moments: read them where they were written
+	timeZone: 'UTC'
 })
 
 const toDate = (value: DateValue) => (value instanceof Date ? value : new Date(value))
@@ -41,25 +42,41 @@ const formatReadingTime = (value: number | string) =>
 	typeof value === 'number' ? `${value} ${t('post.minRead')}` : value
 ---
 
-<Text
-	as="p"
-	variant="caption"
-	class:list={[
-		'flex flex-wrap items-center gap-x-4 gap-y-2 font-bold uppercase tracking-[0.2em] text-muted dark:text-zinc-400',
-		className
-	]}
->
-	<span>
-		{t('post.published')}
-		<time datetime={getDateTime(publishedAt)}>{formatDate(publishedAt)}</time>
-	</span>
+<p class:list={['meta', className]}>
+	<time datetime={getDateTime(publishedAt)}>{formatDate(publishedAt)}</time>
+	{categories.length > 0 && <span>{categories.join(' / ')}</span>}
+	{readingTime && <span>{formatReadingTime(readingTime)}</span>}
 	{
 		updatedAt && (
-			<span>
+			<span class="updated">
 				{t('post.updated')} <time datetime={getDateTime(updatedAt)}>{formatDate(updatedAt)}</time>
 			</span>
 		)
 	}
-	{categories.length > 0 && <span>{categories.join(' / ')}</span>}
-	{readingTime && <span>{formatReadingTime(readingTime)}</span>}
-</Text>
+</p>
+
+<style>
+	/* when, and how long: small, and out of the way of the title */
+	.meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 0.6rem;
+		color: rgb(var(--color-text-soft));
+		font-size: 0.875rem;
+		font-variant-numeric: tabular-nums;
+	}
+	.meta > * + *::before {
+		margin-right: 0.6rem;
+		content: '·';
+		opacity: 0.6;
+	}
+	/* on a phone the update has a line of its own, so no dot is left hanging where the line breaks */
+	@media (max-width: 639px) {
+		.meta > .updated {
+			flex-basis: 100%;
+		}
+		.meta > .updated::before {
+			content: none;
+		}
+	}
+</style>

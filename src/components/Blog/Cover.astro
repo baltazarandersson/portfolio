@@ -1,0 +1,43 @@
+---
+// A post's picture in the frame of the home's products: it forms out of letters when it first shows.
+interface Props {
+	src: string
+	alt?: string
+	eager?: boolean
+	class?: string
+}
+
+const { src, alt = '', eager = false, class: className } = Astro.props
+---
+
+<div class:list={['frame cover', className]} data-forms="arrive">
+	<img
+		src={src}
+		alt={alt}
+		width="1600"
+		height="1000"
+		loading={eager ? 'eager' : 'lazy'}
+		decoding="async"
+	/>
+	<canvas hidden></canvas>
+</div>
+
+<script>
+	import { form, formOnArrival } from '@components/Field/form'
+	import { reducedMotion } from '@components/Field/glyphs'
+
+	let stop = () => {}
+	document.addEventListener('astro:page-load', () => {
+		stop()
+		const covers = [...document.querySelectorAll<HTMLElement>('.cover[data-forms]')]
+		if (!covers.length) return (stop = () => {})
+		// the ones below the fold form as they arrive; the ones already in view form right away
+		stop = formOnArrival()
+		if (reducedMotion()) return
+		for (const frame of covers) {
+			if (frame.dataset.waiting !== undefined) continue
+			frame.dataset.waiting = 'soon'
+			void form(frame, frame.querySelector('img')!)
+		}
+	})
+</script>

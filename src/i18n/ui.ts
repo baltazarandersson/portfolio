@@ -9,6 +9,7 @@ export const ui = {
 		'meta.description':
 			'Baltazar Andersson, fullstack engineer from Uruguay. The products I have built, my experience and how to reach me.',
 
+		'nav.scope': 'What I do',
 		'nav.experience': 'Experience',
 		'nav.projects': 'Projects',
 		'nav.contact': 'Contact',
@@ -70,9 +71,10 @@ export const ui = {
 		'contact.copied': 'Copied',
 		'menu.open': 'Open the menu',
 		'menu.close': 'Close the menu',
-		'theme.light': 'Switch to the light theme',
-		'theme.dark': 'Switch to the dark theme',
 		'nav.language': 'Language',
+		'nav.sections': 'Sections',
+		'nav.top': 'Back to the top',
+		'theme.label': 'Dark theme',
 		'contact.time': 'in Uruguay',
 		'contact.coast': 'Walk this coast in 3D',
 
@@ -83,6 +85,7 @@ export const ui = {
 		'blog.articles': 'articles',
 		'blog.topics': 'Topics',
 		'blog.empty': 'No published posts yet.',
+		'blog.more': 'More writing',
 
 		'post.backToBlog': 'Back to blog',
 		'post.published': 'Published',
@@ -96,6 +99,7 @@ export const ui = {
 		'meta.description':
 			'Baltazar Andersson, fullstack engineer de Uruguay. Los productos que construí, mi experiencia y cómo escribirme.',
 
+		'nav.scope': 'Qué hago',
 		'nav.experience': 'Experiencia',
 		'nav.projects': 'Proyectos',
 		'nav.contact': 'Contacto',
@@ -157,9 +161,10 @@ export const ui = {
 		'contact.copied': 'Copiado',
 		'menu.open': 'Abrir el menú',
 		'menu.close': 'Cerrar el menú',
-		'theme.light': 'Cambiar al tema claro',
-		'theme.dark': 'Cambiar al tema oscuro',
 		'nav.language': 'Idioma',
+		'nav.sections': 'Secciones',
+		'nav.top': 'Volver arriba',
+		'theme.label': 'Tema oscuro',
 		'contact.time': 'en Uruguay',
 		'contact.coast': 'Recorre esta costa en 3D',
 
@@ -170,6 +175,7 @@ export const ui = {
 		'blog.articles': 'artículos',
 		'blog.topics': 'Temas',
 		'blog.empty': 'Todavía no hay posts publicados.',
+		'blog.more': 'Más escritos',
 
 		'post.backToBlog': 'Volver al blog',
 		'post.published': 'Publicado',
