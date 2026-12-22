@@ -64,8 +64,8 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 	</div>
 	<noscript>
 		<style is:inline>
-			[data-shore] {
-				--shore: url('/shore/day.webp');
+			[data-shore] .view::before {
+				display: block !important;
 			}
 		</style>
 	</noscript>
@@ -104,7 +104,7 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 </script>
 
 <style>
-	/* the words above, on the page; the scene whole under them, with nothing on top */
+	/* the words above, the scene whole under them with nothing on top; its ground is the page */
 	section {
 		display: flex;
 		min-height: var(--screen);
@@ -201,16 +201,19 @@ const links: { label: string; href: string; icon: IconName; target?: string }[] 
 		width: 100%;
 		height: 100%;
 	}
-	/* without WebGL the first picture of the film stays */
+	/* without WebGL a picture of the scene takes its place; nobody else loads it */
 	.view::before {
-		background: var(--shore) 62% 50% / cover;
-		content: '';
-		mask-image: linear-gradient(transparent, #000 22%);
-	}
-	[data-drawn] .view::before {
 		display: none;
+		background: url('/shore/grove-day.webp') 52% 100% / cover no-repeat;
+		content: '';
 	}
-	/* a canvas that lost its drawing is a white sheet over that picture */
+	:global(.dark) .view::before {
+		background-image: url('/shore/grove-dusk.webp');
+	}
+	[data-still] .view::before {
+		display: block;
+	}
+	/* a canvas with nothing drawn can be a white sheet */
 	section:not([data-drawn]) canvas[data-scene] {
 		visibility: hidden;
 	}

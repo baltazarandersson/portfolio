@@ -43,6 +43,18 @@ const MOODS: Record<Mood, Palette> = {
 			[250, 216, 140]
 		]
 	},
+	sea: {
+		dark: [
+			[44, 122, 164],
+			[28, 94, 88],
+			[204, 122, 68]
+		],
+		light: [
+			[156, 206, 218],
+			[198, 214, 164],
+			[252, 212, 142]
+		]
+	},
 	medianera: {
 		dark: [
 			[84, 158, 104],
@@ -102,6 +114,7 @@ export async function startField(canvas: HTMLCanvasElement) {
 	let colors: number[] | undefined
 	let amp = 0
 	let raf = 0
+	let pause = 0
 	let last = 0
 	let snap = true
 	let busy = 0
@@ -185,9 +198,13 @@ export async function startField(canvas: HTMLCanvasElement) {
 			last = now
 			draw(now)
 		}
-		if (!still && (now < busy || !isModest())) wake()
+		if (still) return
+		if (now < busy) wake()
+		// at rest the page is not woken at every frame of the screen, only when the next drawing is due
+		else if (!isModest()) pause = window.setTimeout(wake, last + REST_MS - 2 - performance.now())
 	}
 	const wake = () => {
+		window.clearTimeout(pause)
 		if (!raf) raf = requestAnimationFrame(frame)
 	}
 	const stir = () => {

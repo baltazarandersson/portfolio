@@ -191,6 +191,7 @@ export function startAmbient() {
 	let goal: number[] = []
 	let born = 0
 	let raf = 0
+	let pause = 0
 	let last = 0
 	const trail = Array.from({ length: TRAIL }, () => ({ x: 0, y: 0, heat: 0 }))
 	let next = 0
@@ -289,7 +290,12 @@ export function startAmbient() {
 		const warm = near || trail.some(({ heat }) => heat > 0.02)
 		const growing = now - born < 1700
 		const turning = goal.some((value, i) => Math.abs(value - tone![i]) > 0.004)
-		if (now - last < (warm ? 1000 / 30 : FRAME_MS) - 2) return wake()
+		const due = last + (warm ? 1000 / 30 : FRAME_MS) - 2
+		if (now < due) {
+			// the page is not woken at every frame of the screen, only when the next drawing is due
+			pause = window.setTimeout(wake, due - performance.now())
+			return
+		}
 		const passed = Math.min(now - last, 200)
 		last = now
 		if (turning) {
@@ -359,6 +365,7 @@ export function startAmbient() {
 		wake()
 	}
 	const wake = () => {
+		window.clearTimeout(pause)
 		if (!raf && !stopped) raf = requestAnimationFrame(frame)
 	}
 	const follow = (event: PointerEvent) => {
@@ -439,6 +446,7 @@ export function startAmbient() {
 		size.disconnect()
 		window.clearTimeout(settle)
 		window.clearTimeout(calm)
+		window.clearTimeout(pause)
 		release(gl)
 	}
 }

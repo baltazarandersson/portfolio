@@ -7,9 +7,11 @@ export type TagType = {
 
 export type TagKeys =
 	| 'react'
+	| 'react_native'
 	| 'next'
 	| 'tailwind'
-	| 'cypress'
+	| 'playwright'
+	| 'jest'
 	| 'typescript'
 	| 'astro'
 	| 'git'

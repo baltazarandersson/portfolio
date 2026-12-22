@@ -3,7 +3,8 @@ import type { TagKeys, TagType } from 'types/tags'
 const reactIcon = '/images/icons/react.svg'
 const tailwindIcon = '/images/icons/tailwind.svg'
 const nextIcon = '/images/icons/next.svg'
-const cypressIcon = '/images/icons/cypress.svg'
+const playwrightIcon = '/images/icons/playwright.svg'
+const jestIcon = '/images/icons/jest.webp'
 const typescriptIcon = '/images/icons/typescript.svg'
 const astroIcon = '/images/icons/astro.svg'
 const astroIconDark = '/images/icons/astro-dark.svg'
@@ -24,6 +25,11 @@ const tags: Record<TagKeys, TagType> = {
 		title: 'React',
 		icon: reactIcon
 	},
+	// the two share their mark, so it is drawn once and names both
+	react_native: {
+		title: 'React, React Native and Expo',
+		icon: reactIcon
+	},
 	tailwind: {
 		title: 'Tailwind.css',
 		icon: tailwindIcon
@@ -33,10 +39,13 @@ const tags: Record<TagKeys, TagType> = {
 		icon: nextIcon,
 		iconClass: 'dark:invert'
 	},
-	cypress: {
-		title: 'Cypress',
-		icon: cypressIcon,
-		iconClass: 'dark:invert'
+	playwright: {
+		title: 'Playwright',
+		icon: playwrightIcon
+	},
+	jest: {
+		title: 'Jest',
+		icon: jestIcon
 	},
 	typescript: {
 		title: 'TypeScript',

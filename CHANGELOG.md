@@ -4,6 +4,33 @@ All notable changes to this project are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **A card of my own** opens the slideshow: a photo that forms out of letters, a tab with a
+  face, its own blue and a way to How I got here.
+- That I am available, in the header.
+- React Native, Expo, Playwright and Jest among the technologies.
+
+### Changed
+
+- The first picture is there in a few squares from the start, instead of an empty card
+  until it forms, and a visit brings only the next film, not the three.
+- The slideshow is larger, and the first section fills tall screens.
+- The closing scene is butiá palms by the sea, drawn only with characters over the page: a
+  high sun on the light theme, one that touches the water on the dark one, and it travels
+  when you switch. Now and then a red fishing boat crosses, with its lamp lit at dusk, and
+  the herons fly off as it comes near. It no longer brings a film.
+- The background and the closing scene let the page rest between one drawing and the next,
+  so a page that nobody touches takes about half the work.
+
+### Fixed
+
+- The button over a picture no longer covers the bar at the bottom of Medianera.
+- The main title was in the page twice, once for each length.
+- A card without a clip left the ones after it without theirs.
+
 ## [3.1.0] - 2026-12-20
 
 The rest of the site catches up with the home.

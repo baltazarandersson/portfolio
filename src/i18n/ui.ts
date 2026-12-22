@@ -25,7 +25,10 @@ export const ui = {
 			'Fullstack engineer from Uruguay. I take products from idea to deployment and look after every detail along the way.',
 		'presentation.write': 'Write to me',
 		'presentation.work': 'What I built',
-		'presentation.pick': 'Choose a product',
+		'presentation.me': 'Me',
+		'presentation.path': 'How I got here',
+		'presentation.available': 'Available now',
+		'presentation.pick': 'Choose a card',
 		'presentation.pause': 'Pause the slideshow',
 		'presentation.play': 'Play the slideshow',
 
@@ -46,8 +49,9 @@ export const ui = {
 		'scope.product.text':
 			'Turning a loose idea into something defined: who it is for and what goes in first.',
 		'scope.interface.title': 'The interface',
-		'scope.interface.short': 'From landing page to 3D editor.',
-		'scope.interface.text': 'From a landing page to a 3D editor, with their components.',
+		'scope.interface.short': 'From landing page to mobile app.',
+		'scope.interface.text':
+			'From a landing page to a 3D editor or a mobile app, with their components.',
 		'scope.backend.title': 'The backend',
 		'scope.backend.short': 'APIs, access and live databases.',
 		'scope.backend.text': 'APIs, business rules, access control and databases already in use.',
@@ -114,7 +118,10 @@ export const ui = {
 			'Fullstack engineer de Uruguay. Llevo productos de la idea al despliegue y cuido cada detalle en el camino.',
 		'presentation.write': 'Escríbeme',
 		'presentation.work': 'Lo que construí',
-		'presentation.pick': 'Elige un producto',
+		'presentation.me': 'Yo',
+		'presentation.path': 'Mi recorrido',
+		'presentation.available': 'Disponible ahora',
+		'presentation.pick': 'Elige una tarjeta',
 		'presentation.pause': 'Pausar el pase',
 		'presentation.play': 'Reanudar el pase',
 
@@ -136,8 +143,9 @@ export const ui = {
 		'scope.product.text':
 			'Convertir una idea suelta en algo definido: para quién es y qué entra primero.',
 		'scope.interface.title': 'La interfaz',
-		'scope.interface.short': 'De una landing a un editor en 3D.',
-		'scope.interface.text': 'Desde una landing hasta un editor en 3D, con sus componentes.',
+		'scope.interface.short': 'De una landing a una app móvil.',
+		'scope.interface.text':
+			'Desde una landing hasta un editor en 3D o una app móvil, con sus componentes.',
 		'scope.backend.title': 'El backend',
 		'scope.backend.short': 'APIs, accesos y datos en uso.',
 		'scope.backend.text': 'APIs, reglas de negocio, control de acceso y bases de datos ya en uso.',

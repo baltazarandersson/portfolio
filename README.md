@@ -16,7 +16,7 @@ Install with yarn
 
 [Access the portfolio by clicking here](https://baltazar.medanolabs.com/)
 
-![Collage Maker-14-Sep-2023-01-42-PM-601](https://github.com/baltazarandersson/portfolio/assets/21319545/0b3983b6-cfa0-4826-a706-d9dac5ce7bb9)
+![The home of the portfolio](public/images/og/home-en.jpg)
 
 ## Commands
 

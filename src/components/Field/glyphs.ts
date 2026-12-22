@@ -5,18 +5,18 @@ export const GLYPHS = ['.', ':', '-', '/', '<', '>', '+', '=', '(', ')', '{', '}
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-/** One row with every character; `aspect` is the width of a cell over its height. */
+/** One row with every character; `aspect` is the width of a cell over its height, and `size` that height in pixels. */
 export async function glyphSheet(
 	marks = GLYPHS,
 	aspect = 1,
-	font = '"Heming Variable", monospace'
+	font = '"Heming Variable", monospace',
+	size = 48
 ) {
 	// a slow font does not hold the pictures: the characters of the system do
 	await Promise.race([
 		document.fonts.load(`700 40px ${font}`),
 		new Promise((done) => setTimeout(done, 1500))
 	])
-	const size = 48
 	const sheet = document.createElement('canvas')
 	const wide = Math.round(size * aspect)
 	sheet.width = wide * marks.length
@@ -26,7 +26,8 @@ export async function glyphSheet(
 	ctx.textAlign = 'center'
 	ctx.textBaseline = 'middle'
 	ctx.fillStyle = '#fff'
-	marks.forEach((glyph, i) => ctx.fillText(glyph, (i + 0.5) * wide, size * 0.52))
+	// a wide character is pressed into its cell
+	marks.forEach((glyph, i) => ctx.fillText(glyph, (i + 0.5) * wide, size * 0.52, wide * 0.88))
 	return sheet
 }
 

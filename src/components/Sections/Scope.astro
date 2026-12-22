@@ -17,9 +17,17 @@ const steps: {
 	tags: TagKeys[]
 }[] = [
 	{ key: 'product', tone: 'medano', tags: [] },
-	{ key: 'interface', tone: 'sea', tags: ['react', 'next', 'typescript', 'tailwind', 'three'] },
+	{
+		key: 'interface',
+		tone: 'sea',
+		tags: ['react_native', 'next', 'typescript', 'tailwind', 'three']
+	},
 	{ key: 'backend', tone: 'medianera', tags: ['node', 'nestjs', 'postgresql', 'python'] },
-	{ key: 'release', tone: 'bitacora', tags: ['docker', 'github_actions', 'cypress', 'git'] }
+	{
+		key: 'release',
+		tone: 'bitacora',
+		tags: ['docker', 'github_actions', 'playwright', 'jest', 'git']
+	}
 ]
 const products = await getProjects(lang)
 const scope = steps.map(({ key, tone, tags }) => ({

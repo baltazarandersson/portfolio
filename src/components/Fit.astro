@@ -1,5 +1,6 @@
 ---
-// The same thing said in two lengths: the short one for phones.
+// The same thing said in two lengths: the short one for phones. Search engines quote only the long one.
+// cspell:ignore nosnippet
 interface Props {
 	long: string
 	short: string
@@ -7,4 +8,4 @@ interface Props {
 const { long, short } = Astro.props
 ---
 
-<span class="max-sm:hidden">{long}</span><span class="sm:hidden">{short}</span>
+<span class="max-sm:hidden">{long}</span><span class="sm:hidden" data-nosnippet>{short}</span>

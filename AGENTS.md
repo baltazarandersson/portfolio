@@ -12,14 +12,16 @@ This file is the operating guide for agents working in this repository. Keep it 
 - Blog translations use separate Markdown entries with matching `translationKey` and `language: en`/`language: es`; the blog index should show one entry per translation group.
 - Shared UI lives in `src/components`.
 - `src/components/Field` is the background of every page: one WebGL gradient that drifts and follows the scroll, never the pointer. A section sets its strength with `data-field` and its colors with `data-mood`; sections in view blend. `ambient.ts` draws letters on the `[data-ambient]` canvas of each section, only where the page is empty: it measures every line of text, button and picture (add `data-solid` to anything else it must avoid) and keeps clear of them. A letter never changes, only its strength and its size do. The ground under them is a relief in terraces, with a lit lip and a shaded foot; the mouse is a lamp over it and swells it a little, and a gust of light crosses it now and then (never on a modest device or with reduced motion). Each letter is worked out once, in a small texture, and then drawn. `data-ambient="left"` (the first section) also raises the ground around the words on the left; `data-ambient="ends"` (Experience) is quieter beside the staircase, which has its own texture, and runs out before the closing scene. Between gusts only new rows, a change of colors or the mouse draw again. `form.ts` makes a `.frame` picture appear or change through characters; at rest only the picture is there. `clips.ts` plays the `data-clip` of the frames in view. In the slideshow of the first section the picture, its colors and the clip change in the same frame, once the canvas covers them; a clip starts when its picture has formed, and the bar of the button follows the clip's own time. `data-tone` gives an element one of the accents whatever is on screen. All of it is decorative (`aria-hidden`), works without WebGL and holds still with reduced motion.
-- `src/components/Shore` closes the home: the coast of Médano Labs as a small model seen from the air, one of the three films in `public/shore` (960×392, 24 fps, a 10 s loop), chosen by where the sun is in Uruguay at that moment. It is always daylight: by night it shows the sunset until midnight and then the sunrise. `ground.webp` (480×196) says what is in each spot (grass, leaves, houses, sand, water; steps of 32), and the shader chooses the character by that, the light and the edges. The three films and the map share one fixed camera: record them again together, never one alone. The shaders and the first picture are made ready in idle time and the film only when the section is near, so that arriving does not stop the scroll.
-- Effects ask `Field/pace.ts` what the device can take: a modest one, or one that drops frames on the first scrolls, gets fewer pixels and frames. A page that is not moving should cost almost nothing, so no smooth CSS loop over the background: it repaints the whole page at every refresh. The glass of the header is the only `backdrop-filter`, and a modest device (`html[data-modest]`) gets a plain one.
+- The first card of the slideshow is me (`src/mocks/me.ts`): a photo with no clip, a tab with a face instead of a name, the `sea` colors and a link to Experience, not to another site. Until the photo forms, the frame shows it in a few squares that travel inside the page (made at build time from the same file), so it is never empty. A card may leave out its clip; the ones after it still play theirs. To change the photo replace `public/images/me.webp` (8:5, 1400×875 or more, the face away from the lower right corner, where the button is) and `me-face.webp` (square, the head only) together.
+- On arrival only the next card in line brings its film; the others bring their picture. The films are what weighs the most.
+- `src/components/Shore` closes the home: butiá palms by the sea in Uruguay, drawn only with characters over the page. Nothing is filmed or loaded. For each cell of a grid a shader (`CHOOSE`) decides what is there and writes a character, a color and a strength; `SHOW` draws the letters. The strength is what makes it one with the letters of the other sections: full at the heart of a thing and less towards its rim, where the trace of color behind the letter goes first and then the letters come loose, so nothing ends in a line. The font is the same too (`Heming Variable`; its `^` and `~` are empty, so those two come from the next font). One material, one kind of character: strokes are leaves and grass, waves are water, dots are sand, `#` and `=` are the sun and its reflection. Keep it held back: few things, green, orange and blue with the sand between them, air on top and nothing over the buttons. The grove weighs on the right; the sun and the far dunes on the left answer it. The theme decides the hour: a high sun on a light page, one that touches the sea on a dark one, and it travels when the theme changes; the clock beside the title only tells the time. `GROVE` says where each palm stands, with fewer on a narrow scene; one under 0.2 of the height is drawn far away. One thing happens at a time: the red chalana, the boat that also sails in the studio's coast in 3D, crosses from left to right, goes behind the point of sand and comes back half a minute later, and the two herons of the point fly off as it comes near. It is a small picture made of letters (`BOAT`, with what each letter is made of in `PAINT`) that moves by whole cells; `voyage` says where the boat and the herons are, counted in the seconds the scene has been in sight, so whoever arrives sees it sail. With reduced motion it lies by the sun. Letters are drawn at the size they are shown and cells take whole pixels, so nothing is blurred. The scene moves 14 times a second, less on a modest device, and holds still with reduced motion. Without WebGL or JavaScript a picture of it takes its place (`public/shore/grove-day.webp` and `grove-dusk.webp`, which nobody else loads): take them again when the scene changes, and give them a new name, because browsers keep the old ones for days.
+- Effects ask `Field/pace.ts` what the device can take: a modest one, or one that drops frames on the first scrolls, gets fewer pixels and frames. A page that is not moving should cost almost nothing, so no smooth CSS loop over the background: it repaints the whole page at every refresh. For the same reason, an effect that draws a few times a second waits for its next drawing with a timer instead of asking for every frame of the screen. Measure that without the slowed-down processor of the browser tools, which delays timers. The glass of the header is the only `backdrop-filter`, and a modest device (`html[data-modest]`) gets a plain one.
 - From 1024 px wide, each section of the home fits in the screen under the header, also at 720 px high.
 - The experience section is a staircase: each stage of `src/mocks/path.ts` adds one part of the work (`PARTS`) to the ones before, with the names and colors of the Scope section. From 1024 px the title lies over the low steps, so a longer title or intro has to be checked at 1280×720. Below that the drawing stays whole and small, each step is a button and one stage shows at a time; the drawing starts empty and one front fills it from the first step to the last, empties it the same way and begins again, with the text of the step it is on, until someone takes over; on a phone title, drawing and stage have to fit in one screen.
 - Every page is made of `Section` parts (`src/components/Section.astro`) on the shared background: `field` is how strongly it comes up, `mood` whose colors it takes (`Field/moods.ts`), `letters` whether the ASCII grows in its empty space. The home, the blog, posts and the 404 use it; a new page does too. Colors come from the tokens (`--color-*`, `--mood`, `--mood-ink`, also as Tailwind `foreground`, `soft`, `mood`, `mood-ink`), never from fixed palette classes. A post may set `mood` in its frontmatter to wear a product's colors. Letters never sit beside running text: in a post they go around the title and at the end, and the line under the header shows how far you have read. A post reads as one column from the top: the words, a picture under a third of the screen and the start of the text share the first screen, and the contents sit right beside a text kept at 44rem, pictures included, so a long post stays a reasonable scroll. The blog index is the latest post large and an archive by year below, so it holds many posts. A section taller than 1200 px draws its letters in tiles (`Field/ambient.ts`), and a tile away from the window frees its bitmap, so any page may have letters along its whole length. `/lab/ascii/` is a hidden stage to record the background: a word, the mix between two moods (`data-blend`, `data-blend-to` on a section), the strength and the kind of letters.
 - The header is only words over the first section while it is on top, and gets its glass and a hairline once you go down. Its links follow the sections of the page. The language capsule keeps you at the same place of the page; the theme follows the system until someone picks one. On phones under 355 px the theme switch moves into the menu.
 - On phones the header is 64 px high and its controls are 44 px; check every page at 320, 360 and 390 px wide, in both languages and themes, and at both heights: an S25 gives 360×675 with the bar of the browser and 360×746 once it hides. Nothing drawn may depend on `innerHeight`, which changes between the two; use `svh` for what has to fit and `lvh` for backgrounds. Below 1024 px every section of the home takes at least one screen: the first one `100svh`, the others `var(--screen)`, which leaves out the header and counts in `lvh`, because the bar of the browser is gone by the time anyone gets there (with `svh` the last one falls short and the one before shows above it). What a taller screen has left over goes between the parts and to the size of the words, never to one empty band.
-- Phones have their own short texts (`*.short` in `src/i18n/ui.ts`, shown by `Fit.astro`); a title takes one line there. Both languages keep the same number of lines in each text, so the page is as tall in one as in the other.
+- Phones have their own short texts (`*.short` in `src/i18n/ui.ts`, shown by `Fit.astro`; the one in the main title is drawn by the style, so the title reads as one sentence in the HTML); a title takes one line there. Both languages keep the same number of lines in each text, so the page is as tall in one as in the other.
 - Two fonts, both in `public/fonts` with their OFL licenses: Oxanium for titles, names and controls (`font-title`, `--title`) and Chakra Petch for running text. Heming only draws the characters of the backgrounds and the closing.
 - Product clips live in `public/clips` as `<id>-<lang>.mp4` (hero, 1120×700, 8 s) and `<id>-detail-<lang>.mp4` (the list, 800×500). Each has its first frame in `public/images/projects` under the same name: replace both together, or the picture jumps when the clip starts.
 - Blog-specific UI primitives live in `src/components/Blog` and should remain static Astro components unless interactivity is explicitly needed.
@@ -67,13 +69,6 @@ A Husky `pre-commit` hook runs `yarn run gate` on every commit (installed via th
 - Validate after implementation with the narrowest useful command first, then broader checks when the batch is complete.
 - Review the diff before finalizing. Look for unintended file changes, dead imports, formatting churn, and behavior regressions.
 
-## Subagent Protocol
-
-- Use subagents when work can be split into independent tracks, such as UI/runtime, stack/tooling, content, or review.
-- Give each subagent explicit file boundaries and validation commands.
-- Do not let two subagents edit the same files unless the integration step is planned.
-- After subagents finish, run an integration pass from the main agent: inspect diff, resolve warnings, run checks, and summarize.
-
 ## Code Quality Rules
 
 - Avoid "AI slop": no generic redesigns, decorative noise, vague copy, or unnecessary wrappers.
@@ -95,7 +90,7 @@ A Husky `pre-commit` hook runs `yarn run gate` on every commit (installed via th
 
 ## Styling Conventions
 
-- Preserve the current visual language: dark mode, Oxanium and Chakra Petch, zinc/indigo surfaces, primary color variable, and Tailwind utilities.
+- Preserve the current visual language: light and dark themes, Oxanium and Chakra Petch, and colors from the tokens described in the Repo Snapshot.
 - Tailwind 3 is the current target. Do not migrate to Tailwind 4 as part of unrelated work.
 - Prefer semantic design-system primitives in `src/components` before repeating Tailwind utility clusters.
 - Use `Container` for page width/padding, `Heading` with separate `as` and `variant`, and `Text` with valid semantic tags.
@@ -113,27 +108,14 @@ Update this file before closing a batch when any of these change:
 - The stack, package manager, Node version, scripts, build flow, or validation commands change.
 - Repository structure or ownership conventions change.
 - A recurring review finding becomes a rule.
-- A new agent workflow, subagent split, or post-implementation gate is adopted.
+- A new agent workflow or post-implementation gate is adopted.
 
 If a commit is requested, include the `AGENTS.md` update in the same commit as the relevant code change. If no commit is requested, update it before the final response.
 
 ## Post-Implementation Gate
 
-Before finalizing a batch, verify:
+Before finalizing a batch:
 
-- The implementation directly solves the requested problem.
-- The diff is minimal and intentional.
-- Code is readable without explaining it externally.
-- No dead imports, unused variables, or avoidable warnings remain.
-- Components are not over-abstracted or visually generic.
-- Browser-only APIs are guarded or lifecycle-scoped.
-- Accessibility basics were considered for changed UI.
-- Docs were updated if routes, stack, scripts, content, or conventions changed.
-- Relevant validations were run, or skipped commands are clearly explained.
-
-Recommended final validation for normal feature/tooling batches:
-
-- `yarn run check`
-- `yarn run format:check`
-- `yarn run spellcheck`
-- `yarn build`
+- Run `yarn run gate` and `yarn build`, or say which one was skipped and why.
+- Check changed UI for keyboard use, labels and useful alt text, in both languages and themes.
+- Update the docs if routes, stack, scripts, content, or conventions changed.

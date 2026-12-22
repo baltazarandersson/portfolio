@@ -1,33 +1,61 @@
 ---
 import Section from '@components/Section.astro'
-import type { Mood } from '@components/Field/moods'
 import ActionLink from '@components/ActionLink.astro'
 import Fit from '@components/Fit.astro'
 import Icon from '@components/Icon/Icon.astro'
 import { getLang, useTranslations } from '@i18n/utils'
 import { getProjects } from '@services/projects'
 import { getImage } from 'astro:assets'
+import sharp from 'sharp'
+import me from 'src/mocks/me'
 
 const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
-const products = await Promise.all(
-	(await getProjects(lang)).map(async (project) => ({
-		...project,
-		image: (await getImage({ src: project.thumbnail, width: 1120, format: 'avif', quality: 60 }))
-			.src
-	}))
-)
-const [first] = products
+const picture = async (src: ImageMetadata) =>
+	(await getImage({ src, width: 1120, format: 'avif', quality: 60 })).src
+// I go first and the products follow. My card has no clip and leads to a place on this page
+const cards = [
+	{
+		id: 'me',
+		mood: me.mood,
+		title: t('presentation.me'),
+		image: await picture(me.photo),
+		href: '#experience',
+		action: t('presentation.path')
+	},
+	...(await Promise.all(
+		(await getProjects(lang)).map(async ({ id, title, subject, thumbnail, clip, deploy }) => ({
+			id,
+			mood: id,
+			title,
+			subject,
+			image: await picture(thumbnail),
+			clip,
+			href: deploy,
+			action: t('projects.visit')
+		}))
+	))
+].map((card) => ({ subject: undefined, clip: undefined, ...card }))
+const [first] = cards
+const face = (await getImage({ src: me.face, width: 96, format: 'avif' })).src
+// the first picture in a few squares, inside the page itself: the card is never empty while the rest arrives
+const squares = await sharp('public/images/me.webp').resize(45, 28).webp({ quality: 60 }).toBuffer()
+const mosaic = `--mosaic: url("data:image/webp;base64,${squares.toString('base64')}")`
 // nine waves under the name
 const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8 -6').join('')}`
 ---
 
-<Section id="presentation" class="p-home hero" field={0.8} mood={first.id as Mood} letters="left">
+<Section id="presentation" class="p-home hero" field={0.8} mood={me.mood} letters="left">
 	<div class="words">
 		<div class="about">
 			<h1>
 				{t('presentation.greeting')}<br />
-				<Fit long={t('presentation.intro')} short={t('presentation.intro.short')} />{' '}
+				{
+					/* the short one is drawn by the style: a title says one thing to whoever reads the page as text */
+				}
+				<span class="said" data-short={t('presentation.intro.short')} data-solid
+					><span>{t('presentation.intro')}</span></span
+				>{' '}
 				<span class="me"
 					>Baltazar<svg viewBox="0 0 180 10" preserveAspectRatio="none" aria-hidden="true"
 						><path d={wave}></path></svg
@@ -48,32 +76,46 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 				class="frame"
 				data-forms="hero"
 				data-waiting="soon"
-				data-clip={first.clip}
-				href={first.deploy}
-				target="_blank"
+				data-inside
+				style={mosaic}
+				href={first.href}
 				rel="noopener noreferrer"
-				aria-label={`${t('projects.visit')}: ${first.title}`}
+				aria-label={first.action}
 			>
 				<img src={first.image} alt="" width="1120" height="700" fetchpriority="high" />
 				<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
 				<canvas hidden aria-hidden="true"></canvas>
-				<span class="open">{t('projects.visit')} <Icon name="arrow-up-right" /></span>
+				<span class="open">
+					<span data-action>{first.action}</span>
+					<Icon name="arrow-up-right" class="out" />
+					<Icon name="arrow-down" class="down" />
+				</span>
 			</a>
 			<div class="controls">
 				<div class="picker" role="group" aria-label={t('presentation.pick')}>
 					{
-						products.map(({ id, title, subject, image, clip, deploy }, i) => (
+						cards.map(({ id, mood, title, subject, image, clip, href, action }, i) => (
 							<button
 								type="button"
-								data-product={id}
+								data-card={id}
+								data-colors={mood}
 								data-image={image}
 								data-film={clip}
-								data-deploy={deploy}
-								data-label={`${t('projects.visit')}: ${title}`}
+								data-href={href}
+								data-action={action}
+								data-label={subject ? `${action}: ${title}` : action}
+								aria-label={subject ? undefined : title}
+								title={subject ? undefined : title}
 								aria-pressed={i === 0 ? 'true' : 'false'}
 							>
-								<b>{title}</b>
-								<span>{subject}</span>
+								{subject ? (
+									<Fragment>
+										<b>{title}</b>
+										<span>{subject}</span>
+									</Fragment>
+								) : (
+									<img src={face} alt="" width="48" height="48" />
+								)}
 							</button>
 						))
 					}
@@ -118,8 +160,9 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 		const frame = hero.querySelector<HTMLAnchorElement>('.frame')!
 		const shown = frame.querySelector('img')!
 		const video = frame.querySelector('video')!
+		const says = frame.querySelector('[data-action]')!
 		const toggle = hero.querySelector<HTMLButtonElement>('[data-toggle]')!
-		const buttons = [...hero.querySelectorAll<HTMLButtonElement>('[data-product]')]
+		const buttons = [...hero.querySelectorAll<HTMLButtonElement>('[data-card]')]
 
 		const load = (button: HTMLButtonElement) => {
 			const image = new Image()
@@ -141,11 +184,16 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 		const show = async (button: HTMLButtonElement) => {
 			if (button.getAttribute('aria-pressed') === 'true') return
 			const mine = ++turn
-			const { product, deploy, label, film } = button.dataset
+			const { colors, href, action, label, film } = button.dataset
 			clock(false)
 			buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)))
-			frame.href = deploy!
+			// what is on this page opens here, and a product in its own tab
+			const inside = href!.startsWith('#')
+			frame.href = href!
+			frame.target = inside ? '' : '_blank'
+			frame.toggleAttribute('data-inside', inside)
 			frame.setAttribute('aria-label', label!)
+			says.textContent = action!
 			const next = load(button)
 			await warm(next)
 			if (mine !== turn) return
@@ -156,18 +204,18 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			await form(frame, next, old, () => {
 				clips.rest(frame)
 				shown.src = next.src
-				section.dataset.mood = product
+				section.dataset.mood = colors
 				document.dispatchEvent(new Event('field:change'))
 			})
 			if (mine !== turn) return
-			clips.swap(frame, film!)
+			clips.swap(frame, film)
 			hero.style.removeProperty('--turn')
 			clock(true)
 		}
 
-		/** Everything a change needs is decoded and uploaded while nothing moves. */
+		/** Everything the next change needs is decoded and uploaded while nothing moves. */
 		const ready = (button: HTMLButtonElement) => {
-			clips.ahead(button.dataset.film!)
+			clips.ahead(button.dataset.film)
 			return warm(load(button))
 		}
 
@@ -181,7 +229,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			button.addEventListener('click', () => {
 				auto(false)
 				clips.hold(false)
-				tell(clips.play)
+				tell(clips.play && !!button.dataset.film)
 				void show(button)
 			})
 			button.addEventListener('animationend', () => {
@@ -220,8 +268,9 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 		tell(true)
 		void arrival.then(async () => {
 			if (turn === 0) clock(true)
-			// any of them may be the next one touched
-			for (const button of buttons.slice(1)) await ready(button)
+			// any of them may be the next one touched, but only the next in line brings its film: they weigh the most
+			await ready(buttons[1])
+			for (const button of buttons.slice(2)) await warm(load(button))
 		})
 	}
 	document.addEventListener('astro:page-load', setUp)
@@ -233,7 +282,8 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 		display: grid;
 		align-content: center;
 		gap: 2.5rem;
-		min-height: min(100svh, 56rem);
+		/* the whole screen, except on a monitor standing on its side */
+		min-height: min(100svh, 90rem);
 		padding-block: 7rem 3rem;
 	}
 	.words {
@@ -248,6 +298,15 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 		font-weight: var(--title-weight);
 		letter-spacing: -0.02em;
 		line-height: 1.22;
+	}
+	/* on a phone the words are fewer */
+	@media (max-width: 639px) {
+		.said > span {
+			display: none;
+		}
+		.said::before {
+			content: attr(data-short);
+		}
 	}
 	.me {
 		position: relative;
@@ -329,7 +388,12 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	}
 	.frame {
 		border-radius: 0;
+		background: var(--mosaic) center / cover;
 		box-shadow: none;
+		image-rendering: pixelated;
+	}
+	.frame > * {
+		image-rendering: auto;
 	}
 	/* the card cuts what goes past its edge and the picture covers what stays inside: the ring lies on top */
 	.frame:focus-visible::after {
@@ -343,7 +407,8 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	.open {
 		position: absolute;
 		right: 0.75rem;
-		bottom: 0.75rem;
+		/* clear of the bar that some products have at the bottom */
+		bottom: 8.5%;
 		display: inline-flex;
 		align-items: center;
 		gap: 0.35rem;
@@ -356,6 +421,10 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			background-color 0.2s,
 			color 0.2s;
 	}
+	.frame[data-inside] :global(.out),
+	.frame:not([data-inside]) :global(.down) {
+		display: none;
+	}
 	.frame:hover .open {
 		background: rgb(var(--color-text));
 		color: rgb(var(--color-surface));
@@ -366,7 +435,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	.picker {
 		display: grid;
 		flex: 1;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: 4rem repeat(3, minmax(0, 1fr));
 	}
 	button {
 		position: relative;
@@ -394,6 +463,23 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	.picker button[aria-pressed='true'] {
 		background: rgb(var(--mood) / 0.16);
 		color: rgb(var(--color-text));
+	}
+	/* my card is the one with a face */
+	.picker [data-card='me'] {
+		justify-items: center;
+		padding: 0;
+	}
+	.picker img {
+		width: 2.375rem;
+		height: 2.375rem;
+		border-radius: 50%;
+		object-fit: cover;
+		transition: box-shadow 0.25s;
+	}
+	.picker [aria-pressed='true'] img {
+		box-shadow:
+			0 0 0 2px rgb(var(--color-surface)),
+			0 0 0 4px rgb(var(--mood));
 	}
 	/* the line between the picture and its name is the slideshow's clock */
 	.picker button::after {
@@ -486,12 +572,16 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			width: 2.75rem;
 			min-height: 3rem;
 		}
+		.picker img {
+			width: 1.875rem;
+			height: 1.875rem;
+		}
 		b {
 			font-size: clamp(0.6875rem, 3.5vw, 0.8125rem);
 			letter-spacing: -0.02em;
 		}
 		.picker {
-			grid-template-columns: auto auto auto;
+			grid-template-columns: 2.75rem auto auto auto;
 		}
 		.picker button {
 			padding-inline: 0.3rem;
@@ -504,17 +594,35 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			padding-inline: 1.15rem;
 		}
 	}
-	@media (min-width: 1024px) and (max-width: 1279px) {
+	/* four tabs share the card: each name and its line keep to one line each, or the line goes */
+	@media (min-width: 1024px) and (max-width: 1439px) {
 		.picker button {
 			padding-inline: 0.6rem;
 		}
+		.picker span {
+			font-size: 0.8125rem;
+		}
+	}
+	@media (min-width: 1024px) and (max-width: 1279px) {
+		.picker {
+			grid-template-columns: 3.5rem repeat(3, minmax(0, 1fr));
+		}
+		.picker button {
+			padding-inline: 0.5rem;
+		}
+		.picker span {
+			display: none;
+		}
+		.auto {
+			width: 2.75rem;
+		}
 		b {
-			font-size: 0.9375rem;
+			font-size: 0.875rem;
 		}
 	}
 	@media (min-width: 1024px) {
 		.hero {
-			grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 			gap: clamp(2.5rem, 4vw, 4.5rem);
 		}
 	}

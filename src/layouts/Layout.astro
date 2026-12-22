@@ -4,6 +4,7 @@ import Header from '@components/Header/index.astro'
 import { ClientRouter } from 'astro:transitions'
 import { getLang, useTranslations, getLocaleAlternates } from '@i18n/utils'
 import type { Lang } from '@i18n/ui'
+import type { Mood } from '@components/Field/moods'
 
 interface Props {
 	title: string
@@ -13,6 +14,8 @@ interface Props {
 	/** Per-locale URLs for the language switcher. Defaults to the path-derived pair;
 	    blog posts pass explicit alternates computed from their translationKey. */
 	alternates?: Record<Lang, string>
+	/** the colors the page starts with, until the background says which section is on screen */
+	mood?: Mood
 	/** Out of the search engines: pages that are not content. */
 	hidden?: boolean
 }
@@ -26,6 +29,7 @@ const {
 	image = `/images/og/home-${lang}.jpg`,
 	type = 'website',
 	alternates = getLocaleAlternates(Astro.url.pathname),
+	mood,
 	hidden = false
 } = Astro.props
 
@@ -40,7 +44,7 @@ const hreflangs: { hreflang: string; href: string }[] = [
 ---
 
 <!doctype html>
-<html lang={lang} class="dark">
+<html lang={lang} class="dark" data-mood={mood}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="description" content={description} />
@@ -126,6 +130,8 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		font-weight: normal;
 		font-style: normal;
 		font-display: swap;
+		/* its ^ and ~ are empty: those come from the next font */
+		unicode-range: U+20-5D, U+5F-7D;
 	}
 
 	:root {
@@ -175,10 +181,12 @@ const hreflangs: { hreflang: string; href: string }[] = [
 		--mood: 245 140 50;
 		--mood-ink: 255 204 146;
 	}
+	:root[data-mood='sea'],
 	[data-tone='sea'] {
 		--mood: 14 88 116;
 		--mood-ink: 14 88 116;
 	}
+	:root.dark[data-mood='sea'],
 	:root.dark [data-tone='sea'] {
 		--mood: 118 196 226;
 		--mood-ink: 118 196 226;

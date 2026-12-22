@@ -3,6 +3,7 @@
 export const SHAPES = {
 	'arrow-up-right': '<path d="M7 17 17 7M8 7h9v9"/>',
 	'arrow-left': '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+	'arrow-down': '<path d="M12 5v14M6 13l6 6 6-6"/>',
 	'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
 	download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
 	copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',

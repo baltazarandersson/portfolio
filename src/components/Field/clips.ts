@@ -25,7 +25,8 @@ export const IN_VIEW = 0.35
 
 /** Plays the clips of the frames in view; `pause` holds them all. */
 export function startClips() {
-	const frames = [...document.querySelectorAll<HTMLElement>('.frame[data-clip]')]
+	// a frame without a clip counts too: the first section changes its frame from one card to another
+	const frames = [...document.querySelectorAll<HTMLElement>('.frame:has(> video)')]
 	const seen = new Set<HTMLElement>()
 	const calm = reducedMotion() || savesData()
 	let held = false
@@ -72,7 +73,7 @@ export function startClips() {
 	return {
 		/** Whether there are clips to play at all. */
 		play: !calm,
-		ahead: (url: string) => void (calm || load(url).catch(() => {})),
+		ahead: (url?: string) => void (calm || !url || load(url).catch(() => {})),
 		/** Takes the clip off the frame: what comes next has its own, and starts it from the beginning. */
 		rest(frame: HTMLElement) {
 			const video = frame.querySelector('video')!
@@ -81,7 +82,8 @@ export function startClips() {
 			delete video.dataset.of
 			video.pause()
 		},
-		swap(frame: HTMLElement, url: string) {
+		swap(frame: HTMLElement, url?: string) {
+			if (!url) return
 			frame.dataset.clip = url
 			void roll(frame)
 		},

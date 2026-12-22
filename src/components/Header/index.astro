@@ -56,7 +56,7 @@ const isBlogArticle =
 
 	homeNavEl?.addEventListener('click', closeDrawer)
 
-	// while the first section says the name, the header says where I am
+	// while the first section says the name, the header says that I am available, and where
 	let seen: IntersectionObserver | undefined
 	const tell = () => {
 		const clock = document.querySelector('[data-clock-there]')
@@ -120,9 +120,9 @@ const isBlogArticle =
 				<div class="name">
 					{isHome && (
 						<span class="place">
-							<b>Uruguay</b>
+							<b>{t('presentation.available')}</b>
 							<span>
-								<time data-clock-there /> · UTC−3
+								Uruguay · <time data-clock-there /> UTC−3
 							</span>
 						</span>
 					)}
@@ -138,7 +138,7 @@ const isBlogArticle =
 			)
 		}
 
-		<nav class="hidden items-center gap-4 md:flex lg:gap-6 xl:gap-8">
+		<nav class="hidden items-center gap-3 md:flex lg:gap-6 xl:gap-8">
 			<span class="code hidden xl:inline" aria-hidden="true">&lt;</span>
 			{
 				otherSections.map((section) => (
