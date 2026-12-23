@@ -7,45 +7,57 @@ import { getLang, useTranslations } from '@i18n/utils'
 import { getProjects } from '@services/projects'
 import { getImage } from 'astro:assets'
 import sharp from 'sharp'
+import type { Mood } from '@components/Field/moods'
 import me from 'src/mocks/me'
 
 const lang = getLang(Astro.currentLocale)
 const t = useTranslations(lang)
 const picture = async (src: ImageMetadata) =>
 	(await getImage({ src, width: 1120, format: 'avif', quality: 60 })).src
-// I go first and the products follow. My card has no clip and leads to a place on this page
+// I go first, once there is a photo, and the products follow. My card has no clip and leads to a place on this page
 const cards = [
-	{
-		id: 'me',
-		mood: me.mood,
-		title: t('presentation.me'),
-		image: await picture(me.photo),
-		href: '#experience',
-		action: t('presentation.path')
-	},
+	...(me
+		? [
+				{
+					id: 'me',
+					mood: me.mood,
+					title: t('presentation.me'),
+					subject: undefined,
+					image: await picture(me.photo),
+					clip: undefined,
+					href: '#experience',
+					action: t('presentation.path'),
+					label: t('presentation.path')
+				}
+			]
+		: []),
 	...(await Promise.all(
 		(await getProjects(lang)).map(async ({ id, title, subject, thumbnail, clip, deploy }) => ({
 			id,
-			mood: id,
+			mood: id as Mood,
 			title,
 			subject,
 			image: await picture(thumbnail),
 			clip,
 			href: deploy,
-			action: t('projects.visit')
+			action: t('projects.visit'),
+			label: `${t('projects.visit')}: ${title}`
 		}))
 	))
-].map((card) => ({ subject: undefined, clip: undefined, ...card }))
+]
 const [first] = cards
-const face = (await getImage({ src: me.face, width: 96, format: 'avif' })).src
+const face = me && (await getImage({ src: me.face, width: 96, format: 'avif' })).src
 // the first picture in a few squares, inside the page itself: the card is never empty while the rest arrives
-const squares = await sharp('public/images/me.webp').resize(45, 28).webp({ quality: 60 }).toBuffer()
+const squares = await sharp(`public/images/${me ? 'me' : `projects/${first.id}-${lang}`}.webp`)
+	.resize(45, 28)
+	.webp({ quality: 60 })
+	.toBuffer()
 const mosaic = `--mosaic: url("data:image/webp;base64,${squares.toString('base64')}")`
 // nine waves under the name
 const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8 -6').join('')}`
 ---
 
-<Section id="presentation" class="p-home hero" field={0.8} mood={me.mood} letters="left">
+<Section id="presentation" class="p-home hero" field={0.8} mood={first.mood} letters="left">
 	<div class="words">
 		<div class="about">
 			<h1>
@@ -76,11 +88,13 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 				class="frame"
 				data-forms="hero"
 				data-waiting="soon"
-				data-inside
+				data-clip={first.clip}
+				data-inside={me && ''}
 				style={mosaic}
 				href={first.href}
+				target={me ? undefined : '_blank'}
 				rel="noopener noreferrer"
-				aria-label={first.action}
+				aria-label={first.label}
 			>
 				<img src={first.image} alt="" width="1120" height="700" fetchpriority="high" />
 				<video muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
@@ -94,7 +108,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			<div class="controls">
 				<div class="picker" role="group" aria-label={t('presentation.pick')}>
 					{
-						cards.map(({ id, mood, title, subject, image, clip, href, action }, i) => (
+						cards.map(({ id, mood, title, subject, image, clip, href, action, label }, i) => (
 							<button
 								type="button"
 								data-card={id}
@@ -103,7 +117,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 								data-film={clip}
 								data-href={href}
 								data-action={action}
-								data-label={subject ? `${action}: ${title}` : action}
+								data-label={label}
 								aria-label={subject ? undefined : title}
 								title={subject ? undefined : title}
 								aria-pressed={i === 0 ? 'true' : 'false'}
@@ -435,6 +449,9 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 	.picker {
 		display: grid;
 		flex: 1;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.picker:has([data-card='me']) {
 		grid-template-columns: 4rem repeat(3, minmax(0, 1fr));
 	}
 	button {
@@ -581,6 +598,9 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			letter-spacing: -0.02em;
 		}
 		.picker {
+			grid-template-columns: auto auto auto;
+		}
+		.picker:has([data-card='me']) {
 			grid-template-columns: 2.75rem auto auto auto;
 		}
 		.picker button {
@@ -594,7 +614,7 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 			padding-inline: 1.15rem;
 		}
 	}
-	/* four tabs share the card: each name and its line keep to one line each, or the line goes */
+	/* the tabs share the card: each name and its line keep to one line each, or the line goes */
 	@media (min-width: 1024px) and (max-width: 1439px) {
 		.picker button {
 			padding-inline: 0.6rem;
@@ -604,13 +624,13 @@ const wave = `M2 2${Array.from({ length: 9 }, () => ' c4 0 6 6 9.8 6 s5.8 -6 9.8
 		}
 	}
 	@media (min-width: 1024px) and (max-width: 1279px) {
-		.picker {
+		.picker:has([data-card='me']) {
 			grid-template-columns: 3.5rem repeat(3, minmax(0, 1fr));
 		}
 		.picker button {
 			padding-inline: 0.5rem;
 		}
-		.picker span {
+		.picker:has([data-card='me']) span {
 			display: none;
 		}
 		.auto {

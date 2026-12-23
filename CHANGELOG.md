@@ -6,17 +6,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.2.0] - 2026-12-23
+
+A coast drawn in letters closes the home.
+
 ### Added
 
-- **A card of my own** opens the slideshow: a photo that forms out of letters, a tab with a
-  face, its own blue and a way to How I got here.
 - That I am available, in the header.
 - React Native, Expo, Playwright and Jest among the technologies.
 
 ### Changed
 
 - The first picture is there in a few squares from the start, instead of an empty card
-  until it forms, and a visit brings only the next film, not the three.
+  until it forms, and a visit brings the film on screen and the next one, not the three.
 - The slideshow is larger, and the first section fills tall screens.
 - The closing scene is butiá palms by the sea, drawn only with characters over the page: a
   high sun on the light theme, one that touches the water on the dark one, and it travels

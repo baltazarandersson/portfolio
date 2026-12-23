@@ -8,7 +8,7 @@ import Layout from '@layouts/Layout.astro'
 import me from 'src/mocks/me'
 ---
 
-<Layout title="Baltazar Andersson | Fullstack Engineer" mood={me.mood}>
+<Layout title="Baltazar Andersson | Fullstack Engineer" mood={me?.mood}>
 	<main class="relative flex flex-col">
 		<HeroSection />
 		<ScopeSection />
